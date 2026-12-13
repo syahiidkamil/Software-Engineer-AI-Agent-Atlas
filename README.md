@@ -341,8 +341,8 @@ To move an existing workspace to a newer version, use `update`, not `new-project
 ### Manual setup
 
 ```bash
-git clone --recurse-submodules https://github.com/syahiidkamil/Software-Engineer-AI-Agent-Atlas
-cd Software-Engineer-AI-Agent-Atlas
+git clone --recurse-submodules https://github.com/syahiidkamil/AI-Agent-Software-Engineer-Atlas
+cd AI-Agent-Software-Engineer-Atlas
 ```
 
 Then run `/atlas:get-to-know` inside Claude Code.

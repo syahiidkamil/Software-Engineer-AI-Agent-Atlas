@@ -77,11 +77,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/syahiidkamil/Software-Engineer-AI-Agent-Atlas"
+    "url": "git+https://github.com/syahiidkamil/AI-Agent-Software-Engineer-Atlas.git"
   },
   "homepage": "https://www.npmjs.com/package/swe-atlas",
   "bugs": {
-    "url": "https://github.com/syahiidkamil/Software-Engineer-AI-Agent-Atlas/issues"
+    "url": "https://github.com/syahiidkamil/AI-Agent-Software-Engineer-Atlas/issues"
   },
   "engines": {
     "node": ">=18"
