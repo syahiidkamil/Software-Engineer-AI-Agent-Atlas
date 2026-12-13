@@ -27,6 +27,8 @@ The template had no support for either tool. What each one loads was checked aga
 
 6. **Delegation is a skill, `cross-model`.** It covers when a second model family is worth a handoff, the brief, the exact commands for `codex exec`, `codex review` and `agy -p`, and how to check what comes back. Model names are read from the tools (`agy models`, `codex debug models`), never written into the skill, so it does not go stale with each release.
 
+7. **This repository carries `.agents/README.md`, not the generated copies.** Boss asked why the template shows no `.agents/` folder and chose a folder with a README that says what is generated there and from which sources. *Rejected: committing the generated `AGENTS.md` and skills in this repo* (a second copy of every skill, about 900 KB, and a sync after every skill edit). The generator removes only files it listed, so the README survives `on` and `off` (checked in a scratch workspace). It is not in the npm package: a workspace that never turns other agents on gets no `.agents/` folder.
+
 ## Known gaps (v1, written down on purpose)
 
 - **Hooks do not run in the other tools.** The secret guard there is a sentence in `AGENTS.md`, not an enforced rule. Porting it means two more hook formats and, for agy, a hook that fails open.

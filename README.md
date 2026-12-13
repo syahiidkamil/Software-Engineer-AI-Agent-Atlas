@@ -15,7 +15,7 @@ npx swe-atlas@latest new-project my-workspace    # or a new workspace for many p
 
 One command. Works on macOS, Linux, and Windows.
 
-SWE-ATLAS is an open-source **Claude Code template** and **AI coding agent** setup: skills, subagents, slash commands, hooks, and engineering conventions that make Claude Code behave like a senior engineer who has shipped before. It is built for Claude Code and runs from the same files in **OpenAI Codex** and **Google Antigravity**, because no single model is best at everything. It explores before it builds (wireframes, clickable prototypes, visual plans), builds a **minimum lovable product** by default (good to use before it is built for scale, with tests on the critical path and no process for its own sake), keeps a short memory per project, handles API keys without ever showing them in chat, talks to Postgres through `psql`, and writes the deploy runbook. Then it hands execution to Claude Code's own plan mode, `/goal`, and workflows.
+SWE-ATLAS is an open-source **Claude Code template** and **AI coding agent** setup: skills, subagents, slash commands, hooks, and engineering conventions that make Claude Code behave like a senior engineer who has shipped before. It is built for Claude Code and runs from the same files in **OpenAI Codex** and **Google Antigravity**, because no single model is best at everything. It explores before it builds (wireframes, clickable prototypes, visual plans), builds a **minimum lovable product** by default (good to use before it is built for scale, with tests on the critical path and no process for its own sake), keeps the **development cycle fast** (tests run in the background, so a commit, a push or a deploy does not wait for them), keeps a short memory per project, handles API keys without ever showing them in chat, talks to Postgres through `psql`, and writes the deploy runbook. Then it hands execution to Claude Code's own plan mode, `/goal`, and workflows.
 
 It ships in **three CLAUDE.md flavors**, so you choose how much of the wheel to hand over:
 
@@ -99,12 +99,31 @@ What `mlp` means when ATLAS builds:
 - **The experience is finished where it exists.** Empty, loading and error states, clear copy, a layout that works on a phone. Few features, each one done.
 - **The core is sound.** The data model, auth and anything hard to undo are done properly, as in an mvp.
 - **Scale waits, in writing.** Caching, queues, load work and heavy observability are not built yet. They are listed as known gaps, so "not yet" is never mistaken for "forgot".
-- **Tests on the critical path only, and never in the way.** Unit and end-to-end tests cover the flows a user came for and anything that can lose their data. They run in the background: a commit, a push or a deploy does not wait for them ([the loop](#6-test-what-can-fail)). No suite is grown for coverage.
+- **Tests on the critical path only, and never in the way.** Unit and end-to-end tests cover the flows a user came for and anything that can lose their data. They run in the background: a commit, a push or a deploy does not wait for them ([the loop](#4-keep-the-development-cycle-fast)). No suite is grown for coverage.
 - **No bureaucracy.** One review round, no document written for its own sake, no approval pipeline between an idea and a working screen.
 
 The stage is one line in the project's map. Change it to `production` when the product has earned its users, and the bar rises with it.
 
-### 4. Remember every project, cheaply
+### 4. Keep the development cycle fast
+
+A coding agent writes the code in minutes. What makes a cycle slow is everything around the code: a test suite that has to finish before anyone may look at the result, a review that goes round until someone gets tired, a session that rescans the repo before it can start, the strongest model spent on mechanical work. Most agent setups inherit all of that from processes built for human teams, and the speed of the model never reaches the product.
+
+ATLAS is set up so the time from an idea to something you can look at stays short. Its default loop:
+
+```
+develop → tests start in the background → commit (push, deploy) → test report → fix → commit, push
+```
+
+- **Nothing waits for the suite.** Tests start in the background (a shell, or a Haiku QA runner as a background subagent) and the commit, the push and the deploy go ahead. You review the deployment while the tests are still running. When the run ends ATLAS reports what passed and what failed, and a failure is fixed in a follow-up commit.
+- **Only the tests that matter run.** Unit and end-to-end tests cover the critical and very important paths: the flows a user came for, and anything that can lose their data ([Test what can fail](#7-test-what-can-fail)). A small suite finishes sooner and breaks less often for reasons that are not bugs.
+- **Wrong turns happen before the build.** A wireframe or a clickable prototype settles the shape first, so a cycle is not spent building the wrong screen.
+- **A session starts from a short memory, not a scan.** The project's map and status are read in a few thousand tokens, so the first minutes go to the task.
+- **Reviews have a number.** One round for ordinary work, two for a release, set before the first one. Fix what blocks, report the rest, move on.
+- **Mechanical work goes to the cheapest model, next to the main thread.** Running test cases, committing and searching do not hold up the session that is building.
+
+Fast is the default, and it has a brake. The loop is one line in the project's map: `Tests: background` is the default, and `Tests: gate` makes a release wait for a green run. One exception holds either way: a release that cannot be taken back (a version published to a registry, a store build, a destructive migration) waits for the run.
+
+### 5. Remember every project, cheaply
 
 Each project gets a small memory that a fresh session reads in a few thousand tokens instead of scanning the repo:
 
@@ -119,11 +138,11 @@ Memory grows with the project: a new project starts with the map, the status, an
 
 **Knowledge notes** are the part that keeps a project's hard-won details from being found twice. A session writes one the moment it learns something (`knowledge.cjs add` refuses a near-duplicate and names the note to update instead), and nothing loads them: a session lists them when it enters an unfamiliar area, one line each with a "read when", and opens only the ones that match. There is no index file. The list is computed from the notes every time, so it cannot go stale and two sessions cannot collide on it, which matters when one session hops between projects, a team of agents works on one, or several sessions run in parallel. A fact true for several projects lives once in the root `docs/knowledge/`, not in each of them. `/atlas:dream` hands the upkeep to a Sonnet subagent: merge duplicates, re-check each note against the code, delete what is no longer true, keep notes short. Its result is a diff you review.
 
-### 5. Bring senior judgment to every turn
+### 6. Bring senior judgment to every turn
 
 A persistent engineering identity (principles, roles, conventions) plus skills that load when the work calls for them. At the center is **`free-will`**: at a fork that is costly to get wrong it refuses the first plausible answer and chooses on purpose. It is sized to the fork: a decision that is cheap to undo (a new dependency, a fix that failed twice) gets a quick pass in its own reasoning, and one that is not (a stack, a schema, deprecating something others depend on) gets real alternatives, each grounded in evidence, the blast radius worked out, an attempt to *refute* the winner, and a logged decision. It fires **autonomously** on countable triggers. **`adversarial-review`** then attacks what was built: clean-context reviewers with opposing mandates, and every finding reproduced against the running app before anyone believes it.
 
-### 6. Test what can fail
+### 7. Test what can fail
 
 Left alone, a coding agent writes tests the way it writes code: many, and fast. Two traps follow. A unit suite written after the code restates the code (getters, framework behaviour, mocks that assert on mocks), so it is green the day it is written and goes red later only because a refactor moved a line. A scripted end-to-end suite tied to selectors and timing breaks when a button is renamed, and a session goes into repairing tests instead of the product. Both cost tokens to write and again on every later change, and neither says much about whether the feature works.
 
@@ -134,23 +153,17 @@ ATLAS counts a test by one thing: it fails when the behaviour it guards breaks.
 - **Through the real thing.** **`/qa:manual-test-run`** hands the written cases to a Haiku runner that executes them against the running app (a real browser for a web UI, HTTP calls or the shell otherwise) and reports PASS, FAIL or UNSURE with evidence per step. The cases are plain steps with an expected result each, kept in `docs/living-test-cases/`, so there is no selector script to maintain and the model doing the clicking is the cheapest one.
 - **The stage sets how many.** A toy gets the one path that must work. An mvp gets the critical paths and whatever is hard to undo. An mlp, the default, gets the critical and very important paths only: the flows a user came for, and anything that can lose their data. Production adds failure modes and a regression test for each bug fixed.
 
-**Tests inform a release; by default they do not hold it.** The loop ATLAS follows:
-
-```
-develop → tests start in the background → commit (push, deploy) → test report → fix → commit, push
-```
-
-The deployment can be reviewed while the tests are still running, and a failure is fixed in a follow-up commit. This is one line in the project's map: `Tests: background` is the default, and `Tests: gate` makes a release wait for a green run. One exception holds either way: a release that cannot be taken back (a version published to a registry, a store build, a destructive migration) waits for the run.
+**Tests inform a release; by default they do not hold it.** They run in the background while the commit, the push and the deploy go ahead, and a failure is fixed in a follow-up commit ([the loop](#4-keep-the-development-cycle-fast)).
 
 This is not a rule against automated tests: logic with real branches gets one, and so does a bug that must not come back. Coverage is not the target, and a suite is not grown for its count.
 
-### 7. Carry it to production
+### 8. Carry it to production
 
 `/deploy:plan` writes the project's `DEPLOY.md` runbook, `/deploy:check` gates the release (missing secrets, migration safety, build, and tests when the map says `Tests: gate`), and `/deploy:run` ships it: through your **existing CI/CD pipeline** (PR, green checks, merge with your yes), through the provider's CLI, or as exact steps you run. Then it health-checks, smoke-tests the live URL, and logs the deploy. Provider notes ship for Coolify, Vercel, Netlify, Fly.io, Railway, and Docker Compose over SSH. Production always asks first.
 
 Not everything is a hosted deploy. For a package published to a registry, a store submission, signed binaries, or an infrastructure apply, the same runbook, gate, and check apply with different meanings: the health check becomes "install the published version and run it", and the rollback line says what recovery really is, because a published version number or an approved store build cannot be taken back. Those always ask first, in every mode.
 
-### 8. Stay efficient while doing it
+### 9. Stay efficient while doing it
 
 Tokens, time and context are a budget, and ATLAS treats spending them as an engineering decision like any other. The saving comes from dropping ceremony, never from dropping verification:
 
@@ -159,9 +172,9 @@ Tokens, time and context are a budget, and ATLAS treats spending them as an engi
 - **Rigor sized to the stage.** A toy, an mvp, an mlp and a production system get different amounts of error handling, tests and review, read from the project's stage line.
 - **Reviews with a number.** The count of review rounds is set before the first one: fix what blocks, report the rest, stop.
 - **Context that lasts.** A project is loaded from its small memory, not from a scan of the repo; a compaction is told what to keep; long command output goes to a file and only the lines that answer the question are read back ([context](#context-compaction-and-advisor-per-workspace)).
-- **Tests that earn their place**, as in section 6: no suite written to be counted.
+- **Tests that earn their place**, as in section 7: no suite written to be counted.
 
-### 9. Work across models and platforms
+### 10. Work across models and platforms
 
 No model is the best at everything, and every model family has blind spots that the others do not share. A bug one model has read the same wrong way twice is often plain to a model trained by someone else. A review is worth more from a reviewer that does not share the author's assumptions. Each family has its own default taste in design. And any single vendor can be rate-limited, down, or simply having a bad week on your kind of problem.
 
@@ -170,7 +183,7 @@ A setup tied to one tool turns each of those into a dead end. ATLAS is built so 
 - **The same workspace runs in Claude Code, OpenAI Codex CLI and Google Antigravity CLI (`agy`).** One command, `/atlas:platforms on` (or the question in the installer), generates an `AGENTS.md` and a `.agents/skills/` folder from your `CLAUDE.md`, skills and commands. Both other tools read those. The project memory, the stage, the development loop, the decision logs and the knowledge notes are plain files, so they are the same in every tool.
 - **Commands come along.** Neither tool has project-level slash commands, so each ATLAS command becomes a skill there: `/atlas:project` is `$atlas-project` in Codex and `/atlas-project` in agy.
 - **A second model as a worker, without leaving your session.** The **`cross-model`** skill hands one bounded task to Codex or agy (a bug that resisted two fixes, a review of a diff this session wrote, a first design direction), then checks what comes back against the running thing before believing it.
-- **One source of truth.** Claude Code's files stay the source. The generated files are marked, listed in `.agents/.atlas-generated.json`, rebuilt by `platforms.cjs sync` and by every applied update, and an `AGENTS.md` or skill of your own at those paths is never replaced.
+- **One source of truth.** Claude Code's files stay the source, which is why [`.agents/`](.agents/README.md) in this repository holds only a README. The generated files are marked, listed in `.agents/.atlas-generated.json`, rebuilt by `platforms.cjs sync` and by every applied update, and an `AGENTS.md` or skill of your own at those paths is never replaced.
 
 What does not carry over yet, said plainly: hooks do not run in the other tools, so the secret guard there is a written rule and not an enforced one; subagents are the other tool's own, started from the definitions in `.claude/agents/`; and MCP servers are not converted. Checked against Codex CLI 0.172 and agy 1.5.25: both load the generated `AGENTS.md` and list the generated skills.
 
@@ -522,6 +535,9 @@ Not by accident: keys are referenced by name, values stay in a gitignored store,
 **What is the `mlp` stage?**
 Minimum lovable product, the default for a new project. It keeps an mvp's sound core (data model, auth, anything hard to undo) and adds a user experience that is good: the few flows it has are finished. It is not built for scale yet, tests cover the critical path only, and process stays light. `toy`, `mvp` and `production` are still there; the stage is one line in the project's map. See [Default to a minimum lovable product](#3-default-to-a-minimum-lovable-product).
 
+**Do tests block a commit or a deploy?**
+Not by default. Tests for the critical paths start in the background, the commit, the push and the deploy go ahead, and the report arrives when the run ends; a failure is fixed in a follow-up commit. `Tests: gate` in the project's map makes a release wait for a green run, and a release that cannot be taken back (an npm publish, a store build, a destructive migration) always waits. See [Keep the development cycle fast](#4-keep-the-development-cycle-fast).
+
 **Does it only work for web apps?**
 No. The identity, project memory, planning, secrets, and review skills are stack-neutral, and each project's map carries a `Kind:` line that tells the commands what running, verifying, and releasing mean for it: a URL in a browser, a request and its response, a command and its output, a simulator, a plan diff. The QA runners drive a browser, HTTP calls, or the shell. What stays visual on purpose: wireframes, prototypes, and the UI design skills are for graphical interfaces, and `/plan:visual` covers work with no screen. A phone simulator or a game window that no tool in the session can drive is handed back to you with the exact steps rather than reported as tested.
 
@@ -532,7 +548,7 @@ No. The identity, project memory, planning, secrets, and review skills are stack
 Yes. All scripts and hooks are Node, tested on Windows in CI. Claude Code recommends Git for Windows for its Bash tool.
 
 **Does it work with Codex or Antigravity, or only Claude Code?**
-Claude Code is where it is developed and where everything works, hooks included. `/atlas:platforms on` also sets the workspace up for OpenAI Codex CLI and Google Antigravity CLI: the same identity, project memory, skills and commands, generated into the `AGENTS.md` and `.agents/skills/` those tools read. Hooks, subagent definitions and MCP servers do not carry over yet. See [Work across models and platforms](#9-work-across-models-and-platforms).
+Claude Code is where it is developed and where everything works, hooks included. `/atlas:platforms on` also sets the workspace up for OpenAI Codex CLI and Google Antigravity CLI: the same identity, project memory, skills and commands, generated into the `AGENTS.md` and `.agents/skills/` those tools read. Hooks, subagent definitions and MCP servers do not carry over yet. See [Work across models and platforms](#10-work-across-models-and-platforms).
 
 **Which models does it use?**
 Your main session runs whatever model you pick (Opus or Fable for the hardest work). The QA runners use Haiku and Sonnet, the commit agent uses Haiku, and an optional advisor can be Opus, Fable, or Sonnet.
@@ -547,6 +563,7 @@ Your main session runs whatever model you pick (Opus or Fable for the hardest wo
 ├── claude_md_variants/          # CLAUDE.md flavors the CLI scaffolds from
 ├── bin/install.js               # The CLI: new-project (scaffold) and update
 ├── bin/lib/                     # template.js (what the template ships), update.js (plan, apply, stage)
+├── .agents/README.md            # Where Codex and Antigravity read skills; generated per workspace from .claude/
 ├── .claude/
 │   ├── atlas-manifest.json      # Who owns which path: template, seeded, additive, yours
 │   ├── skills/                  # 15 skills, installed à la carte
