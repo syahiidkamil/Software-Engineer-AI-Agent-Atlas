@@ -726,9 +726,10 @@ async function askProjectBasics(prompter, defaultName, { optional = false } = {}
   atlasLib.validateProjectName(name);
   const stage = await askChoice(prompter, `Stage of ${name}?`, [
     { label: 'toy', desc: 'simplest thing that works', value: 'toy' },
-    { label: 'mvp', desc: 'sound core, honest shortcuts', value: 'mvp' },
+    { label: 'mvp', desc: 'sound core, honest shortcuts, plain surface', value: 'mvp' },
+    { label: 'mlp', desc: 'minimum lovable product: not built for scale yet, good to use', value: 'mlp' },
     { label: 'production', desc: 'the full engineering bar', value: 'production' },
-  ], 1);
+  ], 2);
   return { name, stage };
 }
 

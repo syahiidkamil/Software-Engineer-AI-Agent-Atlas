@@ -41,7 +41,7 @@ test('project: --kind lands in the map, and a project of any kind gets the same 
   assert.match(map, /^Kind: cli$/m);
   assert.match(map, /^- verify: /m);
   assert.match(map, /\.claude\/reference\/kinds\.md/, 'the map points at the reference that explains its Kind line');
-  assert.match(read(root, 'index.md'), /\| tool \| a command-line tool \| mvp \| Go \|/, 'the registry row keeps its columns');
+  assert.match(read(root, 'index.md'), /\| tool \| a command-line tool \| mlp \| Go \|/, 'the registry row keeps its columns');
 });
 
 // ─── knowledge notes ────────────────────────────────────────────────────────

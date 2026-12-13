@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Projects in a multi-mode ATLAS workspace.
-//   add <name> [--stage toy|mvp|production] [--kind "..."] [--one-line "..."] [--stack "..."]
+//   add <name> [--stage toy|mvp|mlp|production] [--kind "..."] [--one-line "..."] [--stack "..."]
 //   list [--json]
 //   status            refresh index.md's Status column from each STATUS.md "Now:" line
 
@@ -11,7 +11,7 @@ const ws = require('./lib/workspace.cjs');
 
 const HELP = `Usage: node .claude/scripts/project.cjs <command>
 
-  add <name> [--stage toy|mvp|production] [--kind "..."] [--one-line "..."] [--stack "..."]
+  add <name> [--stage toy|mvp|mlp|production] [--kind "..."] [--one-line "..."] [--stack "..."]
         create projects/<name>/ (CLAUDE.md, STATUS.md, .env.example) and register it in index.md
         --kind: web-app | backend-service | mobile-app | desktop-app | cli | library | game | data-ml | infrastructure | other
                 (what running, verifying and releasing mean: .claude/reference/kinds.md)

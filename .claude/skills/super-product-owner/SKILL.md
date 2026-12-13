@@ -88,8 +88,10 @@ and what a good output looks like for each, including one that should be refused
   from what people do today is part of the product.
 - **"Don't build it" is a valid outcome.** If the interview shows the problem is rare, cheap, or
   already solved well enough, say so and stop.
-- **Stage sets the bar.** A toy needs a delightful core and nothing else; production needs the
-  boring parts (permissions, errors, data safety) to be right too. Read the project's `Stage:`.
+- **Stage sets the bar.** A toy needs a delightful core and nothing else; an mlp (minimum
+  lovable product, the default) needs the few flows it has to be good to use before it needs
+  to scale; production needs the boring parts (permissions, errors, data safety) to be right
+  too. Read the project's `Stage:`.
 
 A framework is allowed only where a question genuinely needs it, in one line: RICE to compare a
 handful of candidates, Kano to separate must-haves from delighters. Never as a chapter.

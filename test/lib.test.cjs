@@ -151,7 +151,9 @@ test('project files: multi map is CLAUDE.md, other modes PROJECT.md; stage valid
   const files = ws.projectFiles('repo', { name: 'shop', stage: 'toy', oneLine: 'a shop' });
   assert.match(files['PROJECT.md'], /^# shop\n\nStage: toy\nKind: <web-app \| backend-service \| [^\n]+>\nOne line: a shop/, 'no kind given leaves the choices to fill in');
   const cli = ws.projectFiles('repo', { name: 'tool', kind: 'cli', oneLine: 'a tool' })['PROJECT.md'];
-  assert.match(cli, /^# tool\n\nStage: mvp\nKind: cli\nOne line: a tool/);
+  assert.match(cli, /^# tool\n\nStage: mlp\nKind: cli\nOne line: a tool/, 'no stage given means a minimum lovable product');
+  for (const stage of ws.STAGES) assert.match(ws.projectFiles('repo', { name: 'x', stage })['PROJECT.md'], new RegExp(`^Stage: ${stage}$`, 'm'));
+  assert.deepEqual(ws.STAGES, ['toy', 'mvp', 'mlp', 'production'], 'mvp stays valid: existing project maps keep their stage');
   assert.match(cli, /^- verify: /m, 'the map says how a change is seen working, whatever the kind');
   assert.doesNotMatch(cli, /\{\{[A-Z_]+\}\}/, 'no placeholder left unrendered');
   assert.match(cli, /`node \.claude\/scripts\/knowledge\.cjs list`/, 'one project: the notes command needs no name');

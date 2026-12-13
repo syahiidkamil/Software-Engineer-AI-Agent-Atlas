@@ -54,12 +54,12 @@ function commonChecks(dir) {
 
 // answers: flavor, partner, mode, project, stage, browser, [profile], skills, compact, advisor, [file], commit
 test('scaffold: repo mode, collaborative, Playwright CLI, compaction shared', () => {
-  const { dir } = scaffold(['3', 'Ada', '1', '', '2', '3', '1', '', '1', '1', '2', 'n']);
+  const { dir } = scaffold(['3', 'Ada', '1', '', '', '3', '1', '', '1', '1', '2', 'n']);
   commonChecks(dir);
   assert.deepEqual(JSON.parse(read(dir, '.atlas/config.json')).mode, 'repo');
   assert.equal(JSON.parse(read(dir, '.atlas/config.json')).project, 'saori-hibana');
   assert.ok(exists(dir, 'PROJECT.md') && exists(dir, 'STATUS.md') && exists(dir, '.env.example'));
-  assert.match(read(dir, 'PROJECT.md'), /Stage: mvp/);
+  assert.match(read(dir, 'PROJECT.md'), /Stage: mlp/, 'Enter at the stage question takes the default, a minimum lovable product');
   assert.match(read(dir, 'CLAUDE.md'), /@PROJECT\.md/);
   assert.match(read(dir, 'CLAUDE.md'), /partner Ada/);
   assert.ok(exists(dir, '.claude/skills/playwright-cli/SKILL.md'));
@@ -71,7 +71,7 @@ test('scaffold: repo mode, collaborative, Playwright CLI, compaction shared', ()
 });
 
 test('scaffold: project mode, autonomous, Playwright MCP persistent, advisor personal', () => {
-  const { dir } = scaffold(['2', 'Ada', '2', 'Shop App', '3', '2', '2', '', '3', '2', '1', 'n']);
+  const { dir } = scaffold(['2', 'Ada', '2', 'Shop App', '4', '2', '2', '', '3', '2', '1', 'n']);
   commonChecks(dir);
   const config = JSON.parse(read(dir, '.atlas/config.json'));
   assert.deepEqual([config.mode, config.project], ['project', 'shop-app']);

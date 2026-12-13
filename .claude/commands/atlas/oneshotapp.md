@@ -9,7 +9,7 @@ The app idea is provided as argument: $ARGUMENTS
 
 If no idea is provided, use AskUserQuestion once: "What app should I one-shot? (one or two sentences — what it does and who it's for)". That is the only question you are entitled to; everything after it is yours to decide.
 
-**Where it lives.** In a multi-mode workspace, the app is a new project: pick a short name and run `node .claude/scripts/project.cjs add <name> --stage mvp --one-line "..."`, then build in `projects/<name>/` (code in `projects/<name>/repos/<app>/` or the project folder itself). In repo or project mode, the project root is `.`. Call it `<P>`; every artifact below (brief, decision logs, screenshots, test runs) goes under it.
+**Where it lives.** In a multi-mode workspace, the app is a new project: pick a short name and run `node .claude/scripts/project.cjs add <name> --stage mlp --one-line "..."`, then build in `projects/<name>/` (code in `projects/<name>/repos/<app>/` or the project folder itself). In repo or project mode, the project root is `.`. Call it `<P>`; every artifact below (brief, decision logs, screenshots, test runs) goes under it.
 
 ## Operating rules
 

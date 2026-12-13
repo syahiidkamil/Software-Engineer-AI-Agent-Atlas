@@ -19,7 +19,8 @@ Multi mode only (in repo or project mode the workspace holds one project; offer 
 
 1. Ask, in one AskUserQuestion batch, only what you don't know: one line (what it is, for whom),
    stage (`toy` = simplest thing that works, `mvp` = sound core with honest shortcuts,
-   `production` = the full engineering bar), kind (web app, backend service, mobile app, desktop
+   `mlp` = minimum lovable product: not built for scale yet, good to use, the default when the
+   user has no preference, `production` = the full engineering bar), kind (web app, backend service, mobile app, desktop
    app, CLI, library, game, data or ML, infrastructure: `.claude/reference/kinds.md`), stack if
    decided.
 2. Run `node .claude/scripts/project.cjs add <name> --stage <stage> --kind <kind> --one-line "<...>" [--stack "<...>"]`.

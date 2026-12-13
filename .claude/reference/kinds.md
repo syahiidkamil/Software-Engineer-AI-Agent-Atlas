@@ -49,6 +49,6 @@ conventions, errors that say what to do next, and nothing surprising on the defa
 `/brainstorm:prototype` draw screens. For work with no screen, `/plan:visual` plans with diagrams,
 tables and interface sketches (a command's usage text, an API's request and response, a schema).
 
-**Stage still sets the bar.** `toy`, `mvp` and `production` mean the same for every kind. What
+**Stage still sets the bar.** `toy`, `mvp`, `mlp` and `production` mean the same for every kind. What
 "production" requires differs: a library needs semantic versioning and a changelog, a pipeline
 needs idempotent re-runs and data checks, infrastructure needs state locking and a reviewed plan.

@@ -7,7 +7,9 @@ const path = require('path');
 const lib = require('./atlas.cjs');
 
 const TEMPLATES_DIR = path.join(__dirname, '..', '..', 'templates');
-const STAGES = ['toy', 'mvp', 'production'];
+const STAGES = ['toy', 'mvp', 'mlp', 'production'];
+/** A project with no stage given is a minimum lovable product: small, not built for scale yet, good to use. */
+const DEFAULT_STAGE = 'mlp';
 const INDEX_COLUMNS = ['Project', 'One line', 'Stage', 'Stack', 'Path', 'Deploy', 'Status'];
 
 const BLOCK_START = '<!-- atlas:workspace start (managed by /atlas:mode; keep both markers) -->';
@@ -32,7 +34,7 @@ function today() {
  * repo/project: files live at the root and the map is PROJECT.md (the root
  * CLAUDE.md is the identity and imports it).
  */
-function projectFiles(mode, { name, stage = 'mvp', kind, oneLine, stack }) {
+function projectFiles(mode, { name, stage = DEFAULT_STAGE, kind, oneLine, stack }) {
   if (!STAGES.includes(stage)) throw new Error(`stage must be one of: ${STAGES.join(', ')}`);
   const multi = mode === 'multi';
   const vars = {

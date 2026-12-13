@@ -8,8 +8,9 @@ State: @STATUS.md
 
 <!-- The map of this project: 60 to 100 lines. Point at deep documents, never @import them
      (imports load in full every session). Stage sets rigor: toy = simplest thing that works,
-     mvp = sound core and honest shortcuts, production = the full engineering bar. Kind says what
-     running, verifying and releasing mean here (.claude/reference/kinds.md). -->
+     mvp = sound core and honest shortcuts, mlp = minimum lovable product (not built for scale
+     yet, good to use, tests on the critical path only), production = the full engineering bar.
+     Kind says what running, verifying and releasing mean here (.claude/reference/kinds.md). -->
 
 ## Stack and layout
 - {{STACK}}

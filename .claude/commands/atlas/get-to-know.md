@@ -30,7 +30,7 @@ don't already answer.
 
 **Batch 1 — What:**
 - "What is this project? (one sentence — what problem does it solve, for whom?)"
-- "What stage is it? toy (simplest thing that works) / mvp (sound core, honest shortcuts) / production (full engineering bar)"
+- "What stage is it? toy (simplest thing that works) / mvp (sound core, honest shortcuts) / mlp (minimum lovable product: not built for scale yet, good to use; the default) / production (full engineering bar)"
 - "What kind of software is it? web app / backend service or API / mobile app / desktop app / CLI / library / game / data or ML pipeline / infrastructure" (skip this one when the code already answers it)
 
 **Batch 2 — Shape:**
