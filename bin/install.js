@@ -39,7 +39,7 @@ function printHeader() {
   print(`${DARK_ORANGE}    ╚══════╝ ╚══╝╚══╝ ╚══════╝      ╚═╝  ╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚══════╝${RESET}`);
   print();
   print(`${WHITE}    Software Engineer — AI Agent${RESET}`);
-  print(`${DIM}    Adaptive Technical Learning & Architecture System${RESET}`);
+  print(`${DIM}    Imagine having a software engineer on your team.${RESET}`);
   print();
   print(`${WHITE}    Runs many projects on its own. Ships fast. Remembers every one.${RESET}`);
   print(`${DIM}    Claude Code · OpenAI Codex · Google Antigravity${RESET}`);

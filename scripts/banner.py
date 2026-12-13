@@ -15,7 +15,7 @@ ART = [
 TEXT = [
  None,
  ("#ececec", "Software Engineer — AI Agent"),
- ("#8f8f8f", "Adaptive Technical Learning & Architecture System"),
+ ("#8f8f8f", "Imagine having a software engineer on your team."),
  None,
  ("#ececec", "Runs many projects on its own. Ships fast. Remembers every one."),
  ("#8f8f8f", "Claude Code · OpenAI Codex · Google Antigravity"),
