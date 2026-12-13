@@ -175,6 +175,7 @@ test('update --apply: writes the safe items, leaves edits and everything of the 
   assert.match(read(dir, '.gitignore'), /^node_modules\/\n[\s\S]*\.atlas\/secrets\//);
   const shared = JSON.parse(read(dir, '.claude/settings.json'));
   assert.equal(shared.model, 'opus');
+  assert.equal(shared.worktree.bgIsolation, 'none', 'a settings file without the key gets it');
   assert.ok(shared.permissions.deny.includes('Bash(rm -rf:*)') && shared.permissions.deny.includes('Read(/.atlas/secrets/**)'));
 
   const again = plan(dir);
@@ -546,6 +547,7 @@ test('update: settings.json and .gitignore keep the user\'s own hooks and choice
   settings.hooks.Stop = stop;
   settings.hooks.Notification = { odd: 'shape' };
   settings.hooks.SessionEnd = [];
+  settings.worktree = { bgIsolation: 'worktree', baseRef: 'head' }; // this workspace chose worktrees for background sessions
   write(dir, '.claude/settings.json', JSON.stringify(settings, null, 2) + '\n');
   write(dir, '.claude/hooks/task-complete.cjs', '// my own script, at a name ATLAS once used\n');
   write(dir, '.gitattributes', '*.md text eol=crlf\nassets/** binary\n');
@@ -557,6 +559,7 @@ test('update: settings.json and .gitignore keep the user\'s own hooks and choice
   assert.deepEqual(after.hooks.Stop, stop, 'no hook is removed by an update');
   assert.deepEqual(after.hooks.Notification, { odd: 'shape' }, 'a shape it does not understand is left alone');
   assert.deepEqual(after.hooks.SessionEnd, []);
+  assert.deepEqual(after.worktree, { bgIsolation: 'worktree', baseRef: 'head' }, 'a background isolation the user chose is not reset');
   assert.ok(after.permissions.deny.includes('Read(**/.env)'));
   const attrs = read(dir, '.gitattributes');
   assert.ok(attrs.startsWith('*.md text eol=crlf\nassets/** binary\n') && attrs.includes('.claude/** text=auto eol=lf'), 'the user\'s lines stay, ATLAS\'s are added');

@@ -1,4 +1,4 @@
-# SWE-ATLAS: an AI software engineer agent for Claude Code
+# SWE-ATLAS: an AI software engineer agent for Claude Code, Codex and Antigravity
 
 [![npm version](https://img.shields.io/npm/v/swe-atlas?logo=npm&color=cb3837)](https://www.npmjs.com/package/swe-atlas)
 [![npm downloads](https://img.shields.io/npm/dw/swe-atlas?logo=npm&color=cb3837)](https://www.npmjs.com/package/swe-atlas)
@@ -6,7 +6,7 @@
 
 ![SWE-ATLAS turns Claude Code into a senior AI software engineer agent with skills, subagents, project memory, and engineering judgment](misc/images/swe-atlas.png)
 
-> Turn Claude Code into a senior software engineer that carries your projects end to end: from intent, to prototype, to build, to test, to deploy, and remembers each project across sessions without rescanning the repo.
+> **Imagine a software engineer on your team who runs several projects on their own, ships fast, and walks in the next morning still knowing each one: what it is, where it stands, and what it learned the hard way.** SWE-ATLAS sets Claude Code up to work like that, from intent to prototype, build, test and deploy.
 
 ```bash
 npx swe-atlas@latest new-project                 # in your current repo
@@ -15,17 +15,53 @@ npx swe-atlas@latest new-project my-workspace    # or a new workspace for many p
 
 One command. Works on macOS, Linux, and Windows.
 
-SWE-ATLAS is an open-source **Claude Code template** and **AI coding agent** setup: skills, subagents, slash commands, hooks, and engineering conventions that make Claude Code behave like a senior engineer who has shipped before. It is built for Claude Code and runs from the same files in **OpenAI Codex** and **Google Antigravity**, because no single model is best at everything. It explores before it builds (wireframes, clickable prototypes, visual plans), builds a **minimum lovable product** by default (good to use before it is built for scale, with tests on the critical path and no process for its own sake), keeps the **development cycle fast** (tests run in the background, so a commit, a push or a deploy does not wait for them), keeps a short memory per project, handles API keys without ever showing them in chat, talks to Postgres through `psql`, and writes the deploy runbook. Then it hands execution to Claude Code's own plan mode, `/goal`, and workflows.
+SWE-ATLAS is an open-source **Claude Code template** and **AI coding agent** setup: skills, subagents, slash commands, hooks and engineering conventions, scaffolded as plain files into your workspace. It is built for Claude Code and runs from the same files in **OpenAI Codex** and **Google Antigravity**.
 
-It ships in **three CLAUDE.md flavors**, so you choose how much of the wheel to hand over:
+## With SWE-ATLAS and without
+
+Same model, same terminal. What changes is how it works.
+
+| | A coding agent on its own | With SWE-ATLAS |
+|---|---|---|
+| **Development cycle** | Every change waits: for the test suite, for one more review round, for a session to reread the repo. | Tests run in the background while the commit, the push and the deploy go ahead. You look at the deployment while they run. [→](#4-keep-the-development-cycle-fast) |
+| **Quality** | One of two extremes. No test harness at all, so "done" means it compiled. Or a suite grown for coverage that blocks every release and breaks when a button is renamed. | Unit and end-to-end tests on the critical paths only, each seen failing once. A QA runner clicks through the running app and reports step by step, with evidence. [→](#7-test-what-can-fail) |
+| **Memory** | A new session starts cold. You explain the project again, or it rescans the repo and rediscovers yesterday's gotcha. | Each project keeps a map, a status, its decisions, knowledge notes and the lessons of past bugs. A fresh session reads them in a few thousand tokens. [→](#5-remember-every-project-cheaply) |
+| **Many projects, many sessions** | One repo per window. Parallel work means git worktrees to create, track and clean up by hand. | One workspace, a folder per project. Sessions on different projects run side by side with no worktree to manage, and a team of agents can be pointed at one project. [→](#workspace-modes) |
+| **From idea to product** | A spec, a plan and a task list, written and approved before anyone has seen a screen. | A wireframe or a clickable prototype first. You react to something you can click, then it gets built. [→](#1-explore-before-you-commit) |
+| **The first version** | A happy-path demo that feels unfinished everywhere else. | A minimum lovable product: few flows, each one finished. [→](#3-default-to-a-minimum-lovable-product) |
+| **Hard decisions** | The first plausible answer, taken without a second look. | `free-will`: real alternatives, evidence for each, an attempt to refute the winner, and a decision log you can read later. [→](#6-bring-senior-judgment-to-every-turn) |
+| **API keys** | Pasted into the chat. | Entered once in your own terminal, referred to by name, masked in output. [→](#secrets-enter-a-key-once-reuse-it-everywhere) |
+| **Going live** | Left to you. | A deploy runbook, a check before release, the deploy itself, and a smoke test of the live URL. [→](#8-carry-it-to-production) |
+| **When one model is stuck** | So are you. | The same workspace opens in Codex and Antigravity, and one task can be handed to either without leaving your session. [→](#10-work-across-models-and-platforms) |
+
+## If you have the idea but not the engineering background
+
+More and more websites and apps are built by people who have never worked as engineers: a founder, a shop owner, a designer, a consultant with a booking page to launch. The AI writes the code. What is missing is everything an engineer would have done around it, and that is where these projects usually hurt:
+
+- **You explain the project again every morning.** A new chat knows nothing about yesterday. ATLAS writes the project down as it goes (what it is, where it stands, what was decided and why) and reads that before it does anything else.
+- **It says "done", and it is not.** ATLAS opens the running site, clicks through the flows a visitor would use, and tells you what it saw. What it could not check, it says it could not check.
+- **It asks you questions you cannot answer.** Which database, which framework, which hosting. Those calls are an engineer's job. In the autonomous flavor ATLAS makes them itself and records the reason in plain words. It asks you what only you know: who this is for, and what has to be true for it to be worth having.
+- **You could not picture it until it was built, and then it was wrong.** You get a clickable prototype before anything is built. Changing your mind at that point costs almost nothing.
+- **The first version looks like a demo.** The default is a minimum lovable product: a few flows, each finished, with the empty, loading and error states a real visitor will meet, and a layout that works on a phone.
+- **It works on your laptop, and nobody else can see it.** ATLAS writes the steps to put it online, deploys it, and checks the live address.
+- **It told you to paste your API key into the chat.** Keys go in once, in your own terminal. ATLAS uses them by name and never sees them printed.
+- **You have a shop, a landing page and a booking app.** One workspace holds all of them, each with its own memory, and they do not get mixed up.
+
+What you still bring: Claude Code installed, a terminal for one command, and your own judgment about what the product should be. ATLAS is the engineer. You are still the owner.
+
+## You choose how it works
+
+**How much of the wheel to hand over.** It ships in three CLAUDE.md flavors:
 
 - **Vanilla**: minimal footprint, no ATLAS identity.
 - **Collaborative** *(default)*: the full senior-engineer identity with a review-and-commit loop; you stay in the driver's seat.
 - **Autonomous**: the approval loop removed and **`free-will`** wired in, the skill that lets ATLAS **decide for itself** on the high-stakes forks: hold real alternatives open, ground each in evidence, refute the winner, then log the call in `docs/decision_logs/`. That's what lets it **one-shot an app** and run unattended without going off the rails.
 
-And it runs in **three workspace modes**: one workspace holding **many projects** (the default), around one project with several repos, or inside one repo. You can switch later with `/atlas:mode`.
+**How the workspace is laid out.** Three workspace modes: one workspace holding **many projects** (the default), one project with several repos, or inside a single repo. You can switch later with `/atlas:mode`.
 
-It is not tied to a stack. Each project's map says what **kind** of software it is (web app, backend service, mobile app, desktop app, CLI, library, game, data or ML pipeline, infrastructure), and what "run it", "see it working", "test it by hand" and "release it" mean follows from that line.
+**What it builds.** It is not tied to a stack. Each project's map says what **kind** of software it is (web app, backend service, mobile app, desktop app, CLI, library, game, data or ML pipeline, infrastructure), and what "run it", "see it working", "test it by hand" and "release it" mean follows from that line.
+
+**Where execution happens.** ATLAS decides what to build and holds the bar. The building itself goes to Claude Code's own plan mode, `/goal` and workflows.
 
 ---
 
@@ -330,7 +366,7 @@ Installed à la carte. The scaffolder pre-checks `super-product-owner`, `super-u
 | shadcn | `/shadcn` | shadcn/ui components, presets, registries, design systems, and project init ([shadcn-ui/ui](https://github.com/shadcn-ui/ui)) |
 | Supabase Postgres Best Practices | `/supabase-postgres-best-practices` | Postgres anywhere: schema, migrations, RLS, indexes, functions, slow queries, locking ([supabase/agent-skills](https://github.com/supabase/agent-skills)) |
 | Playwright CLI | `/playwright-cli` | Token-efficient browser automation through the Playwright CLI instead of MCP tool schemas ([microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)) |
-| Human Writing | `/human-writing` | Prose indistinguishable from a skilled human in any language (English and Bahasa Indonesia built in; add more via `languages/{iso}.md`) |
+| Human Writing | `/human-writing` | Prose indistinguishable from a skilled human in any language: it writes the default draft, then finds the default words and sentences and deviates from them on purpose, and tunes the rhythm by ear (English and Bahasa Indonesia built in; add more via `languages/{iso}.md`) |
 | Learning From Mistakes | `/learning-from-mistakes` | Record a hard-won lesson after a bug is cracked, so it's never relearned |
 | Cross-Model | `/cross-model` | Hand one bounded task to another vendor's agent (OpenAI Codex CLI, Google Antigravity CLI) and verify what comes back: a bug that resisted two fixes, a review by a model that did not write the code, a second design direction |
 | Abstraction Power | `/abstraction-power` | Pattern recognition: spot repetition, extract reusable abstractions |
@@ -461,6 +497,18 @@ Claude Code can run a team of sessions instead of one: a lead that hands out wor
 Put it in `~/.claude/settings.json` to have it in every project, or in a workspace's `.claude/settings.local.json` for that workspace only, then start a new session and ask in plain words ("spawn three teammates to review this from different angles"). Teammates load the workspace's `CLAUDE.md`, MCP servers and skills, and the agents ATLAS ships (`manual-qa-haiku`, `manual-qa-sonnet`, `commit`, `knowledge-dream`) can be used as teammate roles. Nothing in ATLAS depends on it: with the variable unset the same agents run as subagents.
 
 What it costs: a team uses noticeably more tokens than one session, there is one team per session, and teammates are not restored by `/resume`. The full list of limits and the display modes are in the Claude Code documentation: [Orchestrate teams of Claude Code sessions](https://code.claude.com/docs/en/agent-teams).
+
+### Background sessions without worktrees
+
+Claude Code moves a background session into a git worktree before it may edit a file. In an ATLAS workspace that worktree is missing most of what the session needs, because it holds only what the workspace's git tracks: the code repos of project and multi mode, the secret store and the env files are ignored on purpose, so none of them are there. A session in it cannot build, run or test the project.
+
+So ATLAS sets one line in the shared `.claude/settings.json`:
+
+```json
+{ "worktree": { "bgIsolation": "none" } }
+```
+
+Background sessions then edit the working copy directly (Claude Code 2.1.143 or later; older versions ignore the key). Sessions on different projects run side by side as they are, since each project is its own folder and its own git. A session that did not isolate itself still asks before it commits or switches branches. What this gives up: two background sessions on the *same* code repo can touch the same files, so for that case make a git worktree of that repo on purpose. To go back to Claude Code's default, set the key to `"worktree"`; an update never resets a value you set.
 
 ### Which model for which job
 

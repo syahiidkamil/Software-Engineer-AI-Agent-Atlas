@@ -28,6 +28,7 @@ function commonChecks(dir) {
   for (const f of REMOVED) assert.ok(!exists(dir, f), `should not exist: ${f}`);
   const shared = JSON.parse(read(dir, '.claude/settings.json'));
   assert.ok(shared.permissions.deny.includes('Read(/.atlas/secrets/**)'));
+  assert.equal(shared.worktree.bgIsolation, 'none', 'background sessions edit the working copy: a worktree has none of what git ignores');
   assert.match(shared.hooks.PreToolUse[0].hooks[0].command, /guard-secrets\.cjs"$/);
   assert.equal(shared.hooks.PreCompact[0].hooks[0].command, 'node "${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-keep.cjs"');
   const kept = spawnSync(process.execPath, [path.join(dir, '.claude', 'hooks', 'compact-keep.cjs')], { encoding: 'utf-8', input: '{"trigger":"auto"}' });

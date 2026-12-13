@@ -380,10 +380,14 @@ const hook = (matcher, command) => ({ matcher, hooks: [{ type: 'command', comman
 /**
  * Shared, committed guardrails: secrets stay out of reach of the Read/Edit tools
  * (permission rules) and of the shell (the guard hook), and a compaction is told
- * what its summary has to keep.
+ * what its summary has to keep. Background sessions edit the working copy: a git
+ * worktree of a workspace has none of what git ignores there (the code repos of project
+ * and multi mode, the secret store, env files), so a session moved into one cannot
+ * build, run or test the project.
  */
 function sharedSettings() {
   return {
+    worktree: { bgIsolation: 'none' },
     permissions: {
       deny: [
         'Read(/.atlas/secrets/**)',
@@ -494,8 +498,9 @@ function mergeSettings(base, add) {
     } else if (value && typeof value === 'object') {
       if (mine !== undefined && !isObject(mine)) continue;
       out[key] = mergeSettings(mine || {}, value);
-    } else if (!(key === 'defaultMode' && base[key]) && !(key === 'enableAllProjectMcpServers' && typeof mine === 'boolean')) {
-      // those two are the user's once set: a server ATLAS adds is enabled by name (enabledMcpjsonServers)
+    } else if (!(key === 'defaultMode' && base[key]) && !(key === 'enableAllProjectMcpServers' && typeof mine === 'boolean') && !(key === 'bgIsolation' && mine !== undefined)) {
+      // those three are the user's once set: a server ATLAS adds is enabled by name (enabledMcpjsonServers),
+      // and a workspace that chose worktrees for its background sessions keeps them
       out[key] = value;
     }
   }
@@ -1055,7 +1060,7 @@ async function scaffold(targetDir) {
       if (contextFile === 'shared' && (compactPct || advisor)) print(`  ${YELLOW}⚠${RESET} so the compaction/advisor choice was not saved; add it to .claude/settings.json yourself`);
     } else {
       settle('.claude/settings.json', writeSettings(path.join(claudeDir, 'settings.json'), retired, sharedSettings(), contextFile === 'shared' ? context : {}));
-      added('.claude/settings.json (secret guardrails, compaction instructions; shared)');
+      added('.claude/settings.json (secret guardrails, compaction instructions, background sessions in the working copy; shared)');
     }
     settle('.claude/settings.local.json', writeSettings(path.join(claudeDir, 'settings.local.json'), retired, personalSettings(options), contextFile === 'local' ? context : {}));
     added('.claude/settings.local.json (permissions, notifications, personal)');
@@ -1272,7 +1277,7 @@ function additiveMergers() {
       return {
         text: jsonLike(current, after),
         changed: JSON.stringify(after) !== JSON.stringify(before),
-        note: 'adds the ATLAS lines that are missing (secret deny rules, the guard hook, the compaction hook); your own settings and hooks stay',
+        note: 'adds the ATLAS lines that are missing (secret deny rules, the guard hook, the compaction hook, background sessions in the working copy); your own settings and hooks stay',
       };
     },
   };

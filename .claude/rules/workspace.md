@@ -74,7 +74,10 @@ changing one of those sources run `node .claude/scripts/platforms.cjs sync`.
   persistent profile, when needed, lives in `<P>/misc/.playwright/profile`. Playwright MCP runs
   `--isolated`.
 - Dev servers: ports are recorded in the project map; check with `node .claude/scripts/port.cjs <port>`.
-- Two sessions on the same project use git worktrees.
+- Background sessions edit the working copy (`worktree.bgIsolation` is `"none"` in
+  `.claude/settings.json`): a worktree of the workspace has no code repos, secrets or env files.
+  Sessions on different projects therefore run side by side as they are.
+- Two sessions on the same code repo use a git worktree of that repo, made on purpose.
 
 ## Secrets
 
