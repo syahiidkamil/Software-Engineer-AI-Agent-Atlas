@@ -1,5 +1,5 @@
 {
-  "$comment": "Who owns which path in an ATLAS workspace. `swe-atlas update` writes only paths the new template ships (template, seeded, additive) plus the record; everything else is yours and is never written. Patterns: * = one path segment, ** = any depth.",
+  "$comment": "Who owns which path in an ATLAS workspace. `swe-atlas update` writes only paths the new template ships (template, seeded, additive) plus the record; everything else is yours and is never written. One exception, and only in a workspace that turned other coding agents on: AGENTS.md and .agents/ are rebuilt by .claude/scripts/platforms.cjs, which replaces only what it generated. Patterns: * = one path segment, ** = any depth.",
   "record": ".atlas/installed.json",
   "template": [
     ".claude/atlas-manifest.json",

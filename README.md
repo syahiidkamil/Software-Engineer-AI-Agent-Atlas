@@ -15,7 +15,7 @@ npx swe-atlas@latest new-project my-workspace    # or a new workspace for many p
 
 One command. Works on macOS, Linux, and Windows.
 
-SWE-ATLAS is an open-source **Claude Code template** and **AI coding agent** setup: skills, subagents, slash commands, hooks, and engineering conventions that make Claude Code behave like a senior engineer who has shipped before. It explores before it builds (wireframes, clickable prototypes, visual plans), builds a **minimum lovable product** by default (good to use before it is built for scale, with tests on the critical path and no process for its own sake), keeps a short memory per project, handles API keys without ever showing them in chat, talks to Postgres through `psql`, and writes the deploy runbook. Then it hands execution to Claude Code's own plan mode, `/goal`, and workflows.
+SWE-ATLAS is an open-source **Claude Code template** and **AI coding agent** setup: skills, subagents, slash commands, hooks, and engineering conventions that make Claude Code behave like a senior engineer who has shipped before. It is built for Claude Code and runs from the same files in **OpenAI Codex** and **Google Antigravity**, because no single model is best at everything. It explores before it builds (wireframes, clickable prototypes, visual plans), builds a **minimum lovable product** by default (good to use before it is built for scale, with tests on the critical path and no process for its own sake), keeps a short memory per project, handles API keys without ever showing them in chat, talks to Postgres through `psql`, and writes the deploy runbook. Then it hands execution to Claude Code's own plan mode, `/goal`, and workflows.
 
 It ships in **three CLAUDE.md flavors**, so you choose how much of the wheel to hand over:
 
@@ -45,7 +45,7 @@ Claude Code plans before it edits, works toward a goal across turns, runs autono
 
 That is the execution loop, and it keeps getting better, so ATLAS doesn't rebuild it. This release removed the ATLAS agents that the box now covers (explorer, architect, reviewer, simplifier).
 
-What Claude Code still won't do for you: decide *what's worth building*, prove the shape works before you spend tokens generating it, hold a young product to "lovable" without burying it in process, remember ten projects across sessions, keep your keys out of the transcript, tell a test that can fail from one that only pads a suite, carry a project all the way to production, and keep what all of that costs in proportion to the work. That part is ATLAS.
+What Claude Code still won't do for you: decide *what's worth building*, prove the shape works before you spend tokens generating it, hold a young product to "lovable" without burying it in process, remember ten projects across sessions, keep your keys out of the transcript, tell a test that can fail from one that only pads a suite, carry a project all the way to production, bring in a second model family when the first one is stuck, and keep what all of that costs in proportion to the work. That part is ATLAS.
 
 <sub>Auto mode and dynamic workflows are in research preview at the time of writing; plan mode and `/goal` are generally available.</sub>
 
@@ -161,6 +161,19 @@ Tokens, time and context are a budget, and ATLAS treats spending them as an engi
 - **Context that lasts.** A project is loaded from its small memory, not from a scan of the repo; a compaction is told what to keep; long command output goes to a file and only the lines that answer the question are read back ([context](#context-compaction-and-advisor-per-workspace)).
 - **Tests that earn their place**, as in section 6: no suite written to be counted.
 
+### 9. Work across models and platforms
+
+No model is the best at everything, and every model family has blind spots that the others do not share. A bug one model has read the same wrong way twice is often plain to a model trained by someone else. A review is worth more from a reviewer that does not share the author's assumptions. Each family has its own default taste in design. And any single vendor can be rate-limited, down, or simply having a bad week on your kind of problem.
+
+A setup tied to one tool turns each of those into a dead end. ATLAS is built so they are not:
+
+- **The same workspace runs in Claude Code, OpenAI Codex CLI and Google Antigravity CLI (`agy`).** One command, `/atlas:platforms on` (or the question in the installer), generates an `AGENTS.md` and a `.agents/skills/` folder from your `CLAUDE.md`, skills and commands. Both other tools read those. The project memory, the stage, the development loop, the decision logs and the knowledge notes are plain files, so they are the same in every tool.
+- **Commands come along.** Neither tool has project-level slash commands, so each ATLAS command becomes a skill there: `/atlas:project` is `$atlas-project` in Codex and `/atlas-project` in agy.
+- **A second model as a worker, without leaving your session.** The **`cross-model`** skill hands one bounded task to Codex or agy (a bug that resisted two fixes, a review of a diff this session wrote, a first design direction), then checks what comes back against the running thing before believing it.
+- **One source of truth.** Claude Code's files stay the source. The generated files are marked, listed in `.agents/.atlas-generated.json`, rebuilt by `platforms.cjs sync` and by every applied update, and an `AGENTS.md` or skill of your own at those paths is never replaced.
+
+What does not carry over yet, said plainly: hooks do not run in the other tools, so the secret guard there is a written rule and not an enforced one; subagents are the other tool's own, started from the definitions in `.claude/agents/`; and MCP servers are not converted. Checked against Codex CLI 0.172 and agy 1.5.25: both load the generated `AGENTS.md` and list the generated skills.
+
 ---
 
 ## Workspace modes
@@ -241,7 +254,7 @@ cd your-project
 npx swe-atlas@latest new-project
 ```
 
-The CLI asks for the **CLAUDE.md flavor**, your name, the **workspace mode** (and the project's name and stage), **browser automation** (Playwright MCP or Playwright CLI), **which skills to install** (an interactive checkbox: ↑/↓ move, space toggles, `a` selects all), when to **auto-compact**, and an optional **advisor model**. Then it copies everything from this repo as the single source of truth. Piped input works too: the skills picker falls back to comma-separated numbers (`*` = all) when stdin isn't a terminal.
+The CLI asks for the **CLAUDE.md flavor**, your name, the **workspace mode** (and the project's name and stage), **browser automation** (Playwright MCP or Playwright CLI), **which skills to install** (an interactive checkbox: ↑/↓ move, space toggles, `a` selects all), when to **auto-compact**, an optional **advisor model**, and whether to set the workspace up for **other coding agents** (Codex and Antigravity). Then it copies everything from this repo as the single source of truth. Piped input works too: the skills picker falls back to comma-separated numbers (`*` = all) when stdin isn't a terminal.
 
 **In a folder that already has files.** `new-project` checks the whole target before it writes anything: a symlink on the way to a file it would write, a file where it needs a folder, a `settings.json` that is not a JSON object, or an `.atlas/config.json` that does not parse stops the run with nothing written. A file already sitting at a path the template ships is replaced silently only when the install record shows it is still exactly what ATLAS put there. Any other file that differs (your own `.claude/commands/git/commit.md`, a command you edited) is listed, every one by its path, and you are asked once whether to replace the lot; No keeps yours and writes everything else. A skill is written whole or not at all, so a folder of your own under a shipped skill's name gets no ATLAS files beside yours. Your `.mcp.json` servers, your settings and hooks, and your `.gitignore` and `.gitattributes` lines are merged, not replaced, and JSON files keep their indentation. Files from a 2.x scaffold are cleaned up only when they still match what that release shipped, so an agent, a hook or a `DESIGN.md` you wrote or filled in at one of those paths stays. The 2.x notification hooks leave your settings once their scripts are gone, including the `.js` names 2.1 to 2.6.2 used, and the run says how many it removed. A 2.x hook line you extended with a command of your own (the old notification script, then `; my-logger`) is left as it is and shown, for you to take the removed script out of. Run again over an ATLAS workspace, it defaults to the mode and project name the workspace has and leaves other keys in `.atlas/config.json` alone. In a repo that had uncommitted work, or a folder that held files and had no git yet, the final commit prompt defaults to No, because that commit would include them. If a run stops partway (a file it cannot write), it says so; running the same command again finishes it, the 2.x cleanup included.
 
@@ -289,7 +302,7 @@ Then run `/atlas:get-to-know` inside Claude Code.
 
 ATLAS works in seven roles: Software Engineer, Solution Architect, Software Architect, Tech Lead, Business Analyst, Product Owner, and UI/UX Designer.
 
-### 14 Skills
+### 15 Skills
 
 Installed à la carte. The scaffolder pre-checks `super-product-owner`, `super-ui-ux-design`, `frontend-design`, `human-writing`, `adversarial-review`, and `deploy`; the autonomous flavor adds `free-will`, and choosing Playwright CLI adds `playwright-cli`. Heavy document skills (`docx`, `pptx`, `xlsx`, `pdf`) stay out of the package to keep it small; scaffolded workspaces get the canonical versions through the [anthropics/skills](https://github.com/anthropics/skills) submodule at `docs/external-information/skills`.
 
@@ -306,6 +319,7 @@ Installed à la carte. The scaffolder pre-checks `super-product-owner`, `super-u
 | Playwright CLI | `/playwright-cli` | Token-efficient browser automation through the Playwright CLI instead of MCP tool schemas ([microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)) |
 | Human Writing | `/human-writing` | Prose indistinguishable from a skilled human in any language (English and Bahasa Indonesia built in; add more via `languages/{iso}.md`) |
 | Learning From Mistakes | `/learning-from-mistakes` | Record a hard-won lesson after a bug is cracked, so it's never relearned |
+| Cross-Model | `/cross-model` | Hand one bounded task to another vendor's agent (OpenAI Codex CLI, Google Antigravity CLI) and verify what comes back: a bug that resisted two fixes, a review by a model that did not write the code, a second design direction |
 | Abstraction Power | `/abstraction-power` | Pattern recognition: spot repetition, extract reusable abstractions |
 | Find Skills | `/find-skills` | Discover and install agent skills ([vercel-labs/skills](https://github.com/vercel-labs/skills)) |
 | Skill Creator | `/skill-creator` | Create, improve, and evaluate skills ([anthropics/skills](https://github.com/anthropics/skills)) |
@@ -333,6 +347,7 @@ Commands are namespaced by folder under `.claude/commands/`: `brainstorm/prototy
 | `/atlas:project add\|open\|status\|wrap` | Register a project, load one at session start, refresh `index.md`, or wrap a session (update `STATUS.md`, decisions, lessons, knowledge notes) |
 | `/atlas:mode <repo\|project\|multi>` | Switch workspace modes: full migration plan first, nothing changes until you say yes |
 | `/atlas:dream [project\|all]` | Consolidate knowledge notes with a Sonnet subagent, one per project: merge, re-check against the code, prune, shorten. Shows a diff, commits nothing |
+| `/atlas:platforms` | Set the workspace up for OpenAI Codex CLI and Google Antigravity CLI, or rebuild their files: `AGENTS.md` and `.agents/skills/` generated from `CLAUDE.md`, the skills and the commands |
 | `/atlas:update` | Compare the workspace with the latest swe-atlas and recommend what to update: safe to replace, needs a merge, never touched, structure moves. Applies only what you approve |
 | `/atlas:settings` | View or change this workspace's auto-compaction threshold and advisor model |
 | `/atlas:oneshotapp "idea"` | One-shot an app autonomously: brief and acceptance checks, `free-will` at every fork, adversarial review, a conscious final pass |
@@ -516,6 +531,9 @@ No. The identity, project memory, planning, secrets, and review skills are stack
 **Does it work on Windows?**
 Yes. All scripts and hooks are Node, tested on Windows in CI. Claude Code recommends Git for Windows for its Bash tool.
 
+**Does it work with Codex or Antigravity, or only Claude Code?**
+Claude Code is where it is developed and where everything works, hooks included. `/atlas:platforms on` also sets the workspace up for OpenAI Codex CLI and Google Antigravity CLI: the same identity, project memory, skills and commands, generated into the `AGENTS.md` and `.agents/skills/` those tools read. Hooks, subagent definitions and MCP servers do not carry over yet. See [Work across models and platforms](#9-work-across-models-and-platforms).
+
 **Which models does it use?**
 Your main session runs whatever model you pick (Opus or Fable for the hardest work). The QA runners use Haiku and Sonnet, the commit agent uses Haiku, and an optional advisor can be Opus, Fable, or Sonnet.
 
@@ -531,13 +549,13 @@ Your main session runs whatever model you pick (Opus or Fable for the hardest wo
 ├── bin/lib/                     # template.js (what the template ships), update.js (plan, apply, stage)
 ├── .claude/
 │   ├── atlas-manifest.json      # Who owns which path: template, seeded, additive, yours
-│   ├── skills/                  # 14 skills, installed à la carte
+│   ├── skills/                  # 15 skills, installed à la carte
 │   ├── agents/                  # 4 agents (QA runners, commit, knowledge-dream)
 │   ├── commands/                # Slash commands: atlas/ brainstorm/ deploy/ design/ git/ plan/ qa/ start/
 │   ├── hooks/                   # notify.cjs (spoken notices), guard-secrets.cjs (secret guard), compact-keep.cjs (what a compaction keeps)
 │   ├── reference/               # kinds.md: what run, verify, QA and release mean per kind of software (read on demand)
 │   ├── rules/                   # workspace.md (always loaded); design/<project>.md (path-scoped)
-│   ├── scripts/                 # secrets.cjs, db.cjs, project.cjs, knowledge.cjs, mode.cjs, port.cjs, lib/
+│   ├── scripts/                 # secrets.cjs, db.cjs, project.cjs, knowledge.cjs, mode.cjs, port.cjs, platforms.cjs, lib/
 │   └── templates/               # project map, STATUS, DEPLOY, .env.example, index.md, DESIGN.md
 ├── docs/
 │   ├── decision_logs/           # ADR-style decisions: choice, rejected branches, rationale

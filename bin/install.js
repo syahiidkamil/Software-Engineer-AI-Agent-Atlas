@@ -318,6 +318,7 @@ const { spawnSync } = require('child_process');
 
 const workspace = require(path.join(TEMPLATES_DIR, '.claude', 'scripts', 'lib', 'workspace.cjs'));
 const atlasLib = require(path.join(TEMPLATES_DIR, '.claude', 'scripts', 'lib', 'atlas.cjs'));
+const platforms = require(path.join(TEMPLATES_DIR, '.claude', 'scripts', 'lib', 'platforms.cjs'));
 const tpl = require('./lib/template.js');
 const updater = require('./lib/update.js');
 
@@ -943,6 +944,13 @@ async function scaffold(targetDir) {
       ]);
     }
 
+    // 8. Other coding agents. Claude Code's files stay the source; AGENTS.md and .agents/skills/
+    // are generated from them, and both Codex and agy read those two.
+    const otherAgents = await askChoice(prompter, 'Set this workspace up for other coding agents too?', [
+      { label: 'Claude Code only', desc: 'nothing extra; turn it on later with node .claude/scripts/platforms.cjs on', value: false },
+      { label: 'Also Codex and Antigravity', desc: 'adds AGENTS.md and .agents/skills/ for OpenAI Codex CLI and Google Antigravity CLI (agy)', value: true },
+    ], existingConfig.platforms && existingConfig.platforms.length ? 1 : 0);
+
     // ─── Write Files ──────────────────────────────────────────────────────
 
     print();
@@ -1145,6 +1153,17 @@ async function scaffold(targetDir) {
     const eiRelative = path.relative(resolvedDir, eiDir).split(path.sep).join('/');
     if (shipped(`${eiRelative}/`)) added(`${eiRelative}/ (reference docs)`);
 
+    // Other agents: built last, from the CLAUDE.md, skills and commands that are now in place.
+    if (otherAgents) {
+      platforms.setEnabled(resolvedDir, platforms.PLATFORMS);
+      const synced = platforms.sync(resolvedDir);
+      added(`AGENTS.md and .agents/skills/ for Codex and Antigravity (${synced.written.length} files, generated from CLAUDE.md and .claude/)`);
+      for (const rel of synced.kept) skipped(`${rel} is yours — kept`);
+    } else if (platforms.enabled(resolvedDir).length) {
+      platforms.clean(resolvedDir);
+      platforms.setEnabled(resolvedDir, []);
+    }
+
     if (!fs.existsSync(path.join(resolvedDir, '.git'))) {
       if (git(['init'], resolvedDir).status === 0) added('git init');
     }
@@ -1174,6 +1193,7 @@ async function scaffold(targetDir) {
     print(`  ${ORANGE}${BOLD}Skills:${RESET}    ${skillsWritten > 0 ? `${skillsWritten} installed` : 'none'}`);
     print(`  ${ORANGE}${BOLD}Browser:${RESET}   ${browserLabel}`);
     print(`  ${ORANGE}${BOLD}Context:${RESET}   compact ${compactPct ? `at ${compactPct}%` : 'at default'}, advisor ${advisor || 'off'}`);
+    print(`  ${ORANGE}${BOLD}Agents:${RESET}    ${otherAgents ? 'Claude Code, Codex, Antigravity' : 'Claude Code'}`);
     print();
     print(`${DIM}  Next steps:${RESET}`);
     let step = 1;
@@ -1317,9 +1337,11 @@ function runUpdate(args) {
   const staged = opts.stage ? updater.stage(plan, path.resolve(process.cwd(), opts.stage)) : null;
   const writing = opts.apply || opts.take.length || opts.keep.length;
   const applied = writing ? updater.apply(plan, { safe: Boolean(opts.apply), take: opts.take, keep: opts.keep }) : null;
+  // AGENTS.md and .agents/skills/ are built from the files an update just changed, so rebuild them.
+  const resynced = applied && platforms.enabled(root).length ? platforms.sync(root) : null;
 
   if (opts.json) {
-    print(JSON.stringify({ ...updater.toJSON(plan), staged, applied }, null, 2));
+    print(JSON.stringify({ ...updater.toJSON(plan), staged, applied, ...(resynced ? { otherAgents: resynced } : {}) }, null, 2));
     return;
   }
   print(updater.format(plan));
@@ -1339,6 +1361,7 @@ function runUpdate(args) {
   print();
   if (applied) {
     print(`Applied: ${applied.written.length} written, ${applied.removed.length} removed, ${applied.kept.length} kept as yours. ${applied.pending} still ${applied.pending === 1 ? 'needs' : 'need'} a decision.`);
+    if (resynced) print(`Other agents: AGENTS.md and .agents/skills/ rebuilt (${resynced.written.length} files) for Codex and Antigravity.`);
     print(`Recorded in ${MANIFEST.record}. Run update again to see what is left.`);
   } else {
     print('Nothing was changed. --apply writes the safe items; --take <path> and --keep <path> settle the rest one by one.');

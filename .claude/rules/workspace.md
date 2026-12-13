@@ -61,6 +61,13 @@ compaction what to keep.)
 ones, so put a workspace's own rules, skills and commands in new files rather than editing shipped
 ones. It never writes projects, notes, decision logs, secrets or config.
 
+## Other coding agents
+
+`node .claude/scripts/platforms.cjs status` says whether this workspace is also set up for OpenAI
+Codex CLI and Google Antigravity CLI (`agy`). When it is, `AGENTS.md` and `.agents/skills/` are
+generated from `CLAUDE.md`, `.claude/skills/` and `.claude/commands/`: never edit them, and after
+changing one of those sources run `node .claude/scripts/platforms.cjs sync`.
+
 ## Parallel safety
 
 - Browser: Playwright CLI sessions are named per project (`playwright-cli -s=<project> ...`); a

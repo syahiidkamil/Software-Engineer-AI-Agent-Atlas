@@ -199,7 +199,7 @@ test('scaffold: asks before replacing a file of the user\'s at a path ATLAS writ
   };
   // No (the default): theirs stays, is not recorded as installed, and everything else is written
   const kept = repo();
-  const no = scaffold(['3', 'Ada', '1', '', '', '2', '', '', '3', '1', '', 'n'], { into: kept });
+  const no = scaffold(['3', 'Ada', '1', '', '', '2', '', '', '3', '1', '', 'n'], { into: kept, tail: 2 });
   assert.match(no.out, /1 path already here differs from what ATLAS ships/);
   assert.equal(read(kept, '.claude/agents/commit.md'), 'my own commit agent\n');
   const rec = JSON.parse(read(kept, '.atlas/installed.json'));
@@ -212,7 +212,7 @@ test('scaffold: asks before replacing a file of the user\'s at a path ATLAS writ
 
   // Yes: replaced and recorded. An existing Playwright CLI config is the user's either way.
   const replaced = repo();
-  scaffold(['3', 'Ada', '1', '', '', '3', '', '', '3', '1', 'y', 'n'], { into: replaced });
+  scaffold(['3', 'Ada', '1', '', '', '3', '', '', '3', '1', 'y', 'n'], { into: replaced, tail: 2 });
   assert.equal(read(replaced, '.claude/agents/commit.md'), fs.readFileSync(path.join(REPO, '.claude/agents/commit.md'), 'utf-8'));
   assert.ok('.claude/agents/commit.md' in JSON.parse(read(replaced, '.atlas/installed.json')).files);
   assert.equal(read(replaced, '.playwright/cli.config.json'), '{"mine":true}\n');
@@ -220,7 +220,7 @@ test('scaffold: asks before replacing a file of the user\'s at a path ATLAS writ
   // a CLAUDE.md of their own: agreeing to overwrite "ATLAS files" covers that file, not their agent
   const withMap = repo();
   write(withMap, 'CLAUDE.md', '# my app\n');
-  const asked = scaffold(['y', '3', 'Ada', '1', '', '', '', '', '3', '1', 'n', 'n'], { into: withMap });
+  const asked = scaffold(['y', '3', 'Ada', '1', '', '', '', '', '3', '1', 'n', 'n'], { into: withMap, tail: 2 });
   assert.match(asked.out, /1 path already here differs/);
   assert.equal(read(withMap, '.claude/agents/commit.md'), 'my own commit agent\n');
   assert.match(read(withMap, 'CLAUDE.md'), /ATLAS/);
@@ -389,7 +389,7 @@ test('scaffold: over an ATLAS workspace, a file the user wrote or edited is list
   write(bare, '.atlas/config.json', JSON.stringify({ mode: 'multi', version: '2.9.0' })); // older than this package, whatever its version
   write(bare, UPDATE, 'MY OWN update command\n');
   write(bare, '.claude/scripts/knowledge.cjs', '// MY OWN knowledge script\n');
-  const no = scaffold(answers('n'), { into: bare });
+  const no = scaffold(answers('n'), { into: bare, tail: 2 });
   assert.match(no.out, /2 paths already here differ/);
   assert.match(no.out, /Nothing here records which of these an older ATLAS installed/);
   assert.equal(read(bare, UPDATE), 'MY OWN update command\n');
@@ -403,10 +403,10 @@ test('scaffold: over an ATLAS workspace, a file the user wrote or edited is list
   const { dir } = scaffold(['3', 'Ada', '3', '', '', '', '3', '1', 'n']);
   write(dir, UPDATE, 'MY OWN update command\n');
   assert.equal(cli(['update', dir, '--keep', UPDATE]).status, 0);
-  scaffold(answers(''), { into: dir });
+  scaffold(answers(''), { into: dir, tail: 2 });
   assert.equal(read(dir, UPDATE), 'MY OWN update command\n', 'Enter is No');
   // yes replaces it, which is what the prompt said
-  scaffold(answers('y'), { into: dir });
+  scaffold(answers('y'), { into: dir, tail: 2 });
   assert.equal(read(dir, UPDATE), fs.readFileSync(path.join(REPO, UPDATE), 'utf-8'));
 });
 
@@ -435,7 +435,7 @@ test('scaffold: a design system of the user\'s is kept, with the placeholder or 
 
 test('scaffold: a skill folder of the user\'s gets none of the shipped skill\'s files beside theirs', () => {
   // skills answer "*" ticks every skill, deploy among them
-  const run = (into, replace) => scaffold(['3', 'Ada', '1', '', '', '', '*', '3', '1', replace, 'n'], { into });
+  const run = (into, replace) => scaffold(['3', 'Ada', '1', '', '', '', '*', '3', '1', replace, 'n'], { into, tail: 2 });
   const mine = tempDir();
   write(mine, 'package.json', '{}');
   write(mine, '.claude/skills/deploy/SKILL.md', 'my own deploy skill\n');

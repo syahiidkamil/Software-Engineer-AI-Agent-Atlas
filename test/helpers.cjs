@@ -64,9 +64,12 @@ function cli(args, { input = '', cwd } = {}) {
 }
 
 /** Run the real scaffolder with piped answers (the numeric fallback prompts). */
-function scaffold(answers, { into } = {}) {
+function scaffold(answers, { into, otherAgents = '', tail = 1 } = {}) {
   const dir = into || path.join(tempDir(), 'Saori-Hibana');
-  const r = cli(['new-project', dir], { input: answers.join('\n') + '\n' });
+  // The "other coding agents" question comes after the context questions and before the
+  // last `tail` answers (commit, and "replace your files?" in the tests that reach it).
+  const all = [...answers.slice(0, answers.length - tail), otherAgents, ...answers.slice(answers.length - tail)];
+  const r = cli(['new-project', dir], { input: all.join('\n') + '\n' });
   if (r.status !== 0) throw new Error(`scaffold failed:\n${r.out}${r.err}`);
   return { dir, out: r.out };
 }
