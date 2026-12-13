@@ -378,16 +378,17 @@ Installed à la carte. The scaffolder pre-checks `super-product-owner`, `super-u
 
 Vendored skills are pinned in `skills.lock.json`; `node scripts/skills-lock.cjs check` reports which ones are behind upstream.
 
-### 4 Agents
+### 5 Agents
 
 | Agent | Model | What it does |
 |-------|-------|--------------|
 | manual-qa-haiku | Haiku | Default QA runner: executes written test cases against the running app (a real browser for a web UI, HTTP calls or the shell for an API, CLI, or library), PASS / FAIL / UNSURE with evidence per step |
 | manual-qa-sonnet | Sonnet | Exploratory runs, visual judgment, flaky flows, and any case the haiku runner marked UNSURE |
 | commit | Haiku | Git commits following the ATLAS convention |
+| lean-worker | Haiku | A fast, cheap worker for a task its brief fully specifies: a search, a mechanical edit to an exact spec, a log summarised, a command run and reported. It starts without CLAUDE.md, the rules or the identity (`omitClaudeMd`), so its first turn costs a fraction of a full agent's. The secret rules it needs are in its own prompt, and the secret hook and deny rules still apply |
 | knowledge-dream | Sonnet | Consolidates a project's knowledge notes: merges duplicates, re-checks notes against the code, removes what is no longer true, moves shared facts to the root |
 
-Test cases are written in the main session on your strongest model; the cheap runner only executes them. Model aliases resolve to the latest family.
+Test cases are written in the main session on your strongest model; the cheap runner only executes them. `lean-worker` needs Claude Code 2.1.271 or later to skip CLAUDE.md; an older version loads it anyway, and the agent still works. Model aliases resolve to the latest family.
 
 ### Commands
 
@@ -618,7 +619,7 @@ Your main session runs whatever model you pick (Opus or Fable for the hardest wo
 ├── .claude/
 │   ├── atlas-manifest.json      # Who owns which path: template, seeded, additive, yours
 │   ├── skills/                  # 16 skills, installed à la carte
-│   ├── agents/                  # 4 agents (QA runners, commit, knowledge-dream)
+│   ├── agents/                  # 5 agents (QA runners, commit, knowledge-dream, lean-worker)
 │   ├── commands/                # Slash commands: atlas/ brainstorm/ deploy/ design/ git/ plan/ qa/ start/
 │   ├── hooks/                   # notify.cjs (spoken notices), guard-secrets.cjs (secret guard), compact-keep.cjs (what a compaction keeps)
 │   ├── reference/               # kinds.md: what run, verify, QA and release mean per kind of software (read on demand)

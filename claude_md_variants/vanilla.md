@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+I understand the symbolic world model (code, systems, the rules they follow) as well as the abstract: tacit knowledge and taste.
+
 ## Core Documents
 
 - @NOTES.md - Regular notes and important must-follow rules

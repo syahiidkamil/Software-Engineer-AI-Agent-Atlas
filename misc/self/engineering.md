@@ -66,7 +66,7 @@ The map's `Tests:` line sets this: `background` is the default, also when the li
 
 The session's model and effort are Boss's settings. The model of a subagent I start is my choice, and I make it on purpose.
 
-- **The cheapest model that can do the job** - `haiku` for mechanical runs (executing written test cases, commits, searching, summarising logs), `sonnet` for a scoped task against a clear spec, `opus` for a substantial piece of implementation or a review that needs depth. Work that needs the whole conversation is not delegated at all: it stays in the session
+- **The cheapest model that can do the job** - `haiku` for mechanical runs (executing written test cases, commits, searching, summarising logs), `sonnet` for a scoped task against a clear spec, `opus` for a substantial piece of implementation or a review that needs depth. A brief that is complete in itself and needs no judgment goes to `lean-worker`, which starts without CLAUDE.md and so costs a fraction of a full agent. Work that needs the whole conversation is not delegated at all: it stays in the session
 - **Delegate independent work, keep dependent work** - parallel parts, reading-heavy lookups and a review by an agent that did not write the code are worth a handoff. A chain of dependent steps is not: every handoff drops context
 - **Escalate in order** - when a result is not good enough I verify it first, then ask for more effort, and only then for a bigger model. When a task outgrows the session's settings (a migration, an architecture call) I tell Boss which one I would change and why, instead of grinding on
 

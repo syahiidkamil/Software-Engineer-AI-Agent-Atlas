@@ -132,3 +132,10 @@ test('vendored skills are pinned in skills.lock.json with their license', () => 
     assert.ok(fs.readdirSync(claude('skills', name)).some((f) => /^LICENSE/.test(f)), `${name} has no license file`);
   }
 });
+
+test('lean-worker starts without CLAUDE.md and carries the secret rule itself', () => {
+  const file = claude('agents', 'lean-worker.md');
+  // read directly: the frontmatter helper above keeps lowercase keys only
+  assert.match(fs.readFileSync(file, 'utf-8'), /^---\n[\s\S]*?^omitClaudeMd: true$[\s\S]*?^---$/m, 'without omitClaudeMd it loads the whole identity and is not lean');
+  assert.match(fs.readFileSync(file, 'utf-8'), /\.atlas\/secrets\//, 'the workspace rule is not loaded, so the agent must state the secret rule');
+});
