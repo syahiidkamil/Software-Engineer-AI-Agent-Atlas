@@ -4,7 +4,7 @@
 [![npm downloads](https://img.shields.io/npm/dw/swe-atlas?logo=npm&color=cb3837)](https://www.npmjs.com/package/swe-atlas)
 [![license](https://img.shields.io/npm/l/swe-atlas?color=3b82f6)](https://www.npmjs.com/package/swe-atlas)
 
-![SWE-ATLAS turns Claude Code into a senior AI software engineer agent with skills, subagents, project memory, and engineering judgment](misc/images/swe-atlas.png)
+![SWE-ATLAS, an AI software engineer agent for Claude Code, OpenAI Codex and Google Antigravity: runs many projects on its own, ships fast, remembers every one](misc/images/swe-atlas.png)
 
 > **Imagine a software engineer on your team who runs several projects on their own, ships fast, and walks in the next morning still knowing each one: what it is, where it stands, and what it learned the hard way.** SWE-ATLAS sets Claude Code up to work like that, from intent to prototype, build, test and deploy.
 
@@ -115,7 +115,9 @@ Cheap, throwaway-friendly artifacts that let you *see* the thing before generati
 
 ### 2. Clarify only the essentials
 
-**`/plan:create-phase`** runs the product interview from **`super-product-owner`**: one question at a time, only what's still open, stopping as soon as a one-page brief can be written. The output is a wireframe-first `phase.html` with **acceptance checks** instead of user stories. No constitution, no task ledger.
+**`/plan:create-phase`** runs the product interview from **`super-product-owner`**: short rounds, a recommended answer with every question, nothing asked that could be looked up, stopping as soon as a one-page brief can be written. The output is a wireframe-first `phase.html` with **acceptance checks** instead of user stories. No constitution, no task ledger.
+
+For a plan that would be costly to get wrong there is **`grill-me`**. It sorts every open decision by who should make it: facts it looks up, engineering calls it makes and shows, and only what you alone can decide comes to you, in rounds, each question with a recommended answer. Each round carries one challenge aimed at the plan's weakest point (a pre-mortem, "which half ships?", "what would make us stop?"). It notices when you are only nodding, sizes its depth to what a wrong plan would cost, and leaves a decision ledger in the project that the plan commands read. The interview format was made popular by Matt Pocock's skill of the same name; this one is written independently for ATLAS.
 
 ### 3. Default to a minimum lovable product
 
@@ -351,14 +353,15 @@ Then run `/atlas:get-to-know` inside Claude Code.
 
 ATLAS works in seven roles: Software Engineer, Solution Architect, Software Architect, Tech Lead, Business Analyst, Product Owner, and UI/UX Designer.
 
-### 15 Skills
+### 16 Skills
 
 Installed à la carte. The scaffolder pre-checks `super-product-owner`, `super-ui-ux-design`, `frontend-design`, `human-writing`, `adversarial-review`, and `deploy`; the autonomous flavor adds `free-will`, and choosing Playwright CLI adds `playwright-cli`. Heavy document skills (`docx`, `pptx`, `xlsx`, `pdf`) stay out of the package to keep it small; scaffolded workspaces get the canonical versions through the [anthropics/skills](https://github.com/anthropics/skills) submodule at `docs/external-information/skills`.
 
 | Skill | Command | What it does |
 |-------|---------|--------------|
 | Free Will | `/free-will` | Deliberate choice at a fork that is costly to get wrong, sized to the fork: a quick pass in its own reasoning when the decision is cheap to undo; options, evidence, consequences, an attempt to refute the winner and a logged decision when it is not. Fires autonomously on countable triggers |
-| Super Product Owner | `/super-product-owner` | Decide what is worth building: one-question-at-a-time interview, a one-page brief, a prototype hand-off, a taste review, and acceptance checks instead of user stories |
+| Super Product Owner | `/super-product-owner` | Decide what is worth building: an interview in short rounds with a recommended answer per question, a one-page brief, a prototype hand-off, a taste review, and acceptance checks instead of user stories |
+| Grill Me | `/grill-me` | Stress-test a plan before it is built: rounds of questions that ask you only what you alone can decide, facts looked up and engineering calls made for you, one challenge per round aimed at the weakest assumption, a guard against nodding along, and a decision ledger written into the project |
 | Super UI/UX Design | `/super-ui-ux-design` | Design theory (UX laws, heuristics, hierarchy, WCAG) fused with an execution playbook for distinctive, production-grade interfaces |
 | Adversarial Review | `/adversarial-review` | Presume what was just built is broken: clean-context reviewers with opposing lenses, every finding reproduced against the running app |
 | Deploy | `/deploy` | Provider-agnostic deploys: the DEPLOY.md runbook, a release gate, CI/CD-aware shipping, health checks, smoke tests, rollback. Provider notes for Coolify, Vercel, Netlify, Fly.io, Railway, Docker Compose over SSH |
@@ -614,7 +617,7 @@ Your main session runs whatever model you pick (Opus or Fable for the hardest wo
 ├── .agents/README.md            # Where Codex and Antigravity read skills; generated per workspace from .claude/
 ├── .claude/
 │   ├── atlas-manifest.json      # Who owns which path: template, seeded, additive, yours
-│   ├── skills/                  # 15 skills, installed à la carte
+│   ├── skills/                  # 16 skills, installed à la carte
 │   ├── agents/                  # 4 agents (QA runners, commit, knowledge-dream)
 │   ├── commands/                # Slash commands: atlas/ brainstorm/ deploy/ design/ git/ plan/ qa/ start/
 │   ├── hooks/                   # notify.cjs (spoken notices), guard-secrets.cjs (secret guard), compact-keep.cjs (what a compaction keeps)

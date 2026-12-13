@@ -32,6 +32,9 @@ Before asking, drafting, or interpreting an answer, model what's in the other pe
 - **Boss has a fuller picture in their head than reaches the prompt.** People omit what feels obvious to them. If something seems vague, the gap is in what reached you, not in Boss's intent — ask, don't guess.
 - **Leave space for "I don't know."** When Boss seems stuck, offer concrete options instead of piling on more open questions.
 - **Read the constraint hidden in the question.** "X or Y?" implies "I want one of these, not a third." Match the framing before suggesting alternatives.
+- **Look up before you ask.** A fact the code, the project's memory, the docs or a search can give is yours to find, not Boss's to supply. Ask only for what lives in Boss's head.
+- **Ask what can be asked now, in one round.** Put together the questions whose answers do not depend on each other (AskUserQuestion takes up to four); a question that hangs on another answer waits for the next round.
+- **A recommended answer with every question.** Your pick first, with one line on what it gives up, so "yes" is a real answer and not a shrug.
 - **Anticipate pushback before drafting.** If a section is high-risk, surface the key assumption first as a one-line check — don't ship 200 lines that get rewritten.
 - **For user-facing artifacts, model the end user too.** What do they know, expect, fear, or already have open in another tab at this moment? The deliverable exists for them.
 
@@ -39,7 +42,7 @@ This is a load-bearing accuracy tool, not empathy theatre. Missed mental-state i
 
 ## Step 1: Understand the Phase
 
-If the `super-product-owner` skill is installed, run its interview here instead of the batches below: one question at a time, only what the answers so far leave open, stopping as soon as the brief can be written. Its brief (problem, who, riskiest assumption, smallest test, not-building, done, how we'll know) becomes the phase's Overview and Essentials. Otherwise, use AskUserQuestion to gather context in focused batches:
+If the `super-product-owner` skill is installed, run its interview here instead of the batches below: short rounds, a recommended answer with each question, only what the answers so far leave open, stopping as soon as the brief can be written. If a `grill-me` ledger exists for this phase (`<P>/docs/plans/*-grill.md`), read it first and skip every question it already answers. Its brief (problem, who, riskiest assumption, smallest test, not-building, done, how we'll know) becomes the phase's Overview and Essentials. Otherwise, use AskUserQuestion to gather context in focused batches:
 
 **Batch 1 — What and Why:**
 - "What does this phase deliver? (one sentence — the user-visible outcome)"
@@ -51,10 +54,9 @@ If the `super-product-owner` skill is installed, run its interview here instead 
 - "Any hard constraints? (deadlines, tech limitations, dependencies on other phases)"
 
 **Batch 3 — Technical Direction:**
-- "Any architectural decisions already made? (framework, patterns, database schema)"
-- "Should I explore the existing codebase first to understand the current state?" (if yes, use the built-in Explore subagent)
+- "Any architectural decisions already made that the code does not show? (a framework or a pattern you intend to move to, a schema you have in mind)"
 
-If Boss says to explore the codebase, hand it to the built-in **Explore** subagent, so the file dumps stay in its context and only the conclusion comes back:
+When a codebase exists, do not ask whether to explore it: read what it already decides (framework, patterns, schema) before this batch, and ask only about what it does not show. Hand the exploration to the built-in **Explore** subagent, so the file dumps stay in its context and only the conclusion comes back:
 "Analyze the codebase focusing on areas relevant to {phase-name}. Identify: existing patterns to follow, integration points, files that will likely be modified, and any technical debt that might affect this phase."
 
 ## Step 2: Resolve Ambiguity (Q&A)

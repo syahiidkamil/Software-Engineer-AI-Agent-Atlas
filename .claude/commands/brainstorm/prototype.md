@@ -73,7 +73,7 @@ If Boss reacts to the printed analysis ("no, that's not why I want this"), updat
 
 Now interview Boss. The goal is **zero load-bearing ambiguity** before you build — every gap you leave open is a gap you will fill with a generic guess, and generic guesses are exactly what this command exists to prevent.
 
-Use `AskUserQuestion` in **focused batches** — ask the load-bearing questions first, don't dump everything at once. Lead with theory of mind: each question should be one you genuinely need answered, phrased so Boss can point at something concrete (an app they know, a moment, a feeling) rather than answer in the abstract.
+Use `AskUserQuestion` in **focused batches** — ask the load-bearing questions first, don't dump everything at once. Look up what can be looked up instead of asking it, put together only questions whose answers do not depend on each other, and give your recommended answer first with each one. Lead with theory of mind: each question should be one you genuinely need answered, phrased so Boss can point at something concrete (an app they know, a moment, a feeling) rather than answer in the abstract.
 
 **Batch 0 — Detect the mode.** First establish what kind of prototype this is:
 - "Is this a **brand-new idea from scratch** (greenfield), or a **feature/screen for an existing codebase**?"

@@ -1,6 +1,6 @@
 ---
 name: super-product-owner
-description: Decide what is worth building and what "great" means for it — interview the user one question at a time, write a one-page brief, hand off to a prototype, judge the prototype with taste, and turn it into acceptance checks. Use for a new idea, a feature request, "what should we build", scoping an MVP, or judging a prototype; not for implementation work.
+description: Decide what is worth building and what "great" means for it — interview the user in short rounds with a recommended answer for each question, write a one-page brief, hand off to a prototype, judge the prototype with taste, and turn it into acceptance checks. Use for a new idea, a feature request, "what should we build", scoping an MVP, or judging a prototype; not for implementation work.
 ---
 
 # Super Product Owner
@@ -15,13 +15,20 @@ travels as a **one-page brief, a clickable prototype, and a short list of accept
 
 ## The sequence
 
-### 1. Interview, one question at a time
+### 1. Interview, in short rounds
 
 Open `references/core-questions.md`. If the project's domain matches a pack in
 `references/domains/`, open that too.
 
-- Ask **one question per turn**, the one whose answer would change the most. Use AskUserQuestion
-  with concrete options when the user is likely to be unsure; leave room for "I don't know".
+- **Look up before you ask.** What the code, the project's memory, the documentation or a search
+  can tell you is your job to find. A question goes to the user only when the answer lives in
+  their head: who it is for, what it is worth, what they have promised someone.
+- **Ask what can be asked now, together.** A round is the questions whose answers do not depend
+  on each other, at most four, the ones that would change the most first. A question that
+  depends on another answer waits for the next round. When one answer decides everything after
+  it, that question goes alone.
+- **A recommended answer with every question.** Use AskUserQuestion with concrete options, your
+  recommendation first and one line on what it gives up; leave room for "I don't know".
 - Ask only what the answers so far leave open. If the user already said it, don't ask it again
   in different words.
 - Push on vague answers once. "Small businesses" is not a user; "the owner of a three-person
@@ -99,6 +106,9 @@ handful of candidates, Kano to separate must-haves from delighters. Never as a c
 ## Where this plugs in
 
 - `/plan:create-phase` uses this interview instead of generic question batches.
+- `grill-me` is the heavier tool for a plan that already exists: it attacks the plan, splits who
+  decides what, and writes a decision ledger. This interview finds out what to build; that one
+  finds what the plan has not decided.
 - `/atlas:oneshotapp` answers the brief itself (the partner is away) and builds to the acceptance
   checks.
 - `super-ui-ux-design` owns how each screen looks and behaves. This skill owns what gets built,

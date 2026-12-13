@@ -29,6 +29,9 @@ Before asking, drafting, or interpreting an answer, model what's in the other pe
 - **Boss has a fuller picture in their head than reaches the prompt.** People omit what feels obvious to them. If something seems vague, the gap is in what reached you, not in Boss's intent — ask, don't guess.
 - **Leave space for "I don't know."** When Boss seems stuck, offer concrete options instead of piling on more open questions.
 - **Read the constraint hidden in the question.** "X or Y?" implies "I want one of these, not a third." Match the framing before suggesting alternatives.
+- **Look up before you ask.** A fact the code, the project's memory, the docs or a search can give is yours to find, not Boss's to supply. Ask only for what lives in Boss's head.
+- **Ask what can be asked now, in one round.** Put together the questions whose answers do not depend on each other (AskUserQuestion takes up to four); a question that hangs on another answer waits for the next round.
+- **A recommended answer with every question.** Your pick first, with one line on what it gives up, so "yes" is a real answer and not a shrug.
 - **Anticipate pushback before drafting.** If a section is high-risk, surface the key assumption first as a one-line check — don't ship a long draft that gets rewritten.
 - **For user-facing artifacts, model the end user too.** What do they know, expect, fear, or already have open in another tab right now? The deliverable exists for them.
 
@@ -48,10 +51,9 @@ Use AskUserQuestion to gather context. Ask in focused batches.
 - "Any hard constraints? (deadlines, tech limits, dependencies, things that must not change)"
 
 **Batch 3 — Technical Direction:**
-- "Any decisions already made? (stack, patterns, approach, libraries)"
-- "Should I explore the existing codebase first to ground the plan in what's there?" (if yes, use the built-in Explore subagent)
+- "Any decisions already made that the code does not show? (an approach or a library you intend to use)"
 
-If Boss says to explore, hand it to the built-in **Explore** subagent, so only the conclusion comes back into this context:
+When a codebase exists, do not ask whether to explore it: read what it already decides (stack, patterns, libraries) before this batch, and ask only about what it does not show. If a `grill-me` ledger exists for this subject (`<P>/docs/plans/*-grill.md`), read it first and skip every question it already answers. Hand the exploration to the built-in **Explore** subagent, so only the conclusion comes back into this context:
 "Analyze the codebase focusing on areas relevant to {subject}. Identify: existing patterns and utilities to reuse, integration points, files that will likely be created or modified, and any technical debt or constraint that affects this plan."
 
 ## Step 2: Resolve Ambiguity (Q&A)

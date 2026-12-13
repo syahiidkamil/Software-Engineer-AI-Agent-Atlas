@@ -41,7 +41,8 @@ function printHeader() {
   print(`${WHITE}    Software Engineer — AI Agent${RESET}`);
   print(`${DIM}    Adaptive Technical Learning & Architecture System${RESET}`);
   print();
-  print(`${DIM}    FAANG experience for scale. Startup experience for pragmatism.${RESET}`);
+  print(`${WHITE}    Runs many projects on its own. Ships fast. Remembers every one.${RESET}`);
+  print(`${DIM}    Claude Code · OpenAI Codex · Google Antigravity${RESET}`);
   print();
 }
 
