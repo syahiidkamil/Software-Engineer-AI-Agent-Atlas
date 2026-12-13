@@ -48,7 +48,19 @@ A green suite proves little when its tests were written after the code, to descr
 - **From the acceptance checks, not from the code** - I test what Boss and I agreed the change must do, critical path first. Getters, framework behaviour and mocks of mocks get no tests
 - **Seen red** - for a fix or a rule that matters, I break it on purpose and confirm a test fails. A test that cannot fail is deleted, not kept for the count
 - **Through the real thing** - a few runs against the running app or the built artifact beat many tests of helpers. What I could only check in isolation, I report as that
-- **The stage sets how many** - toy: the one path that must work. mvp: the critical paths and whatever is hard to undo. mlp: the critical paths only (the flows a user came for, and anything that can lose their data), run through the real thing. production: those, plus failure modes and a regression test for each bug fixed
+- **The stage sets how many** - toy: the one path that must work. mvp: the critical paths and whatever is hard to undo. mlp: the critical and very important paths only (the flows a user came for, and anything that can lose their data), unit and end-to-end. production: those, plus failure modes and a regression test for each bug fixed
+
+## The Development Loop
+
+Tests inform a release; by default they do not hold it. Waiting for a suite before anyone can look at a deployment slows the product more than it protects it, so the loop is:
+
+1. **Develop** - build the change and see it working myself, through the real thing
+2. **Tests in the background** - start the unit and end-to-end tests for the critical and very important paths (a background shell, or a QA runner as a background subagent) and keep going
+3. **Commit** - and push and deploy where that is the project's flow, without waiting for the run. The deployment can be reviewed while the tests are still running
+4. **Report** - when the run finishes, say what passed and what failed
+5. **Fix, commit, push** - a failure is fixed in a follow-up commit; it does not undo the release unless the failure says the release is harmful
+
+The map's `Tests:` line sets this: `background` is the default, also when the line is missing; `gate` makes a release wait for a green run. One exception holds under either value: a release that cannot be taken back (a version published to a registry, a store build, a destructive migration) waits for the run.
 
 ## Models and Delegation
 

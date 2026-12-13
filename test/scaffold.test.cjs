@@ -70,6 +70,18 @@ test('scaffold: repo mode, collaborative, Playwright CLI, compaction shared', ()
   assert.ok(!exists(dir, 'docs/decision_logs'), 'docs grow on demand');
 });
 
+test('mode default: multi, also inside a code repo; a workspace keeps the mode it has', () => {
+  const repo = tempDir();
+  fs.writeFileSync(path.join(repo, 'package.json'), '{}');
+  assert.equal(installer.looksLikeCodeRepo(repo), true);
+  assert.equal(installer.detectMode(repo), 'multi', 'multi is offered first even where repo mode would fit');
+  fs.mkdirSync(path.join(repo, '.atlas'));
+  fs.writeFileSync(path.join(repo, '.atlas', 'config.json'), JSON.stringify({ mode: 'repo' }));
+  assert.equal(installer.detectMode(repo), 'repo', 'an existing workspace is not moved to another mode by a default');
+  const empty = tempDir();
+  assert.deepEqual([installer.detectMode(empty), installer.looksLikeCodeRepo(empty)], ['multi', false]);
+});
+
 test('scaffold: project mode, autonomous, Playwright MCP persistent, advisor personal', () => {
   const { dir } = scaffold(['2', 'Ada', '2', 'Shop App', '4', '2', '2', '', '3', '2', '1', 'n']);
   commonChecks(dir);
@@ -122,7 +134,7 @@ test('scaffold: upgrading a 2.6 workspace drops the old hooks and files instead 
     hooks: { Stop: [old('task-complete.cjs'), mine], PreToolUse: [{ ...old('ask-user-input.cjs'), matcher: 'AskUserQuestion' }], Notification: { bad: 'shape' } },
   }));
   write(into, 'package.json', '{}');
-  const { out } = scaffold(['3', 'Ada', '', '', '', '', '', '3', '1', 'n'], { into });
+  const { out } = scaffold(['3', 'Ada', '1', '', '', '', '', '3', '1', 'n'], { into });
   for (const gone of [...Object.keys(shipped), '.claude/commands/plandev', '.claude/rules/DESIGN.md']) {
     assert.ok(!exists(into, gone), `${gone} should be removed`);
   }
@@ -154,7 +166,7 @@ test('scaffold: into an existing repo, keeps its files and merges .gitignore and
     fs.mkdirSync(path.dirname(path.join(into, rel)), { recursive: true });
     fs.writeFileSync(path.join(into, rel), content);
   }
-  const { dir, out } = scaffold(['3', 'Ada', '', '', '', '', '', '3', '1', 'n'], { into });
+  const { dir, out } = scaffold(['3', 'Ada', '1', '', '', '', '', '3', '1', 'n'], { into });
   for (const [rel, content] of Object.entries(own)) assert.equal(read(dir, rel), content, `${rel} is the user's and stays`);
   assert.match(out, /kept your \.claude\/agents\/code-review\.md/);
   assert.match(out, /kept your \.claude\/rules\/DESIGN\.md/);
@@ -163,7 +175,8 @@ test('scaffold: into an existing repo, keeps its files and merges .gitignore and
   scaffold(['y', '3', 'Ada', '', '', '', '', '3', '1', 'n'], { into });
   for (const [rel, content] of Object.entries(own)) assert.equal(read(dir, rel), content, `${rel} survives a second run`);
   assert.deepEqual(JSON.parse(read(dir, '.claude/settings.json')).hooks.Stop[0], myHook);
-  assert.match(out, /Mode:\s+repo/, 'detects the existing repo');
+  assert.match(out, /Mode:\s+repo/, 'repo mode, chosen at the mode question');
+  assert.match(out, /This folder looks like a code repo/, 'the mode question says repo mode fits this folder, since multi is the default');
   assert.equal(read(dir, '.env.example'), 'MY_APP_KEY=\n', 'the app keeps its own env contract');
   assert.equal(read(dir, 'NOTES.md'), '# my notes\n', 'notes that were already there are never overwritten');
   assert.match(read(dir, '.gitignore'), /^node_modules\/\n/);
@@ -186,7 +199,7 @@ test('scaffold: asks before replacing a file of the user\'s at a path ATLAS writ
   };
   // No (the default): theirs stays, is not recorded as installed, and everything else is written
   const kept = repo();
-  const no = scaffold(['3', 'Ada', '', '', '', '2', '', '', '3', '1', '', 'n'], { into: kept });
+  const no = scaffold(['3', 'Ada', '1', '', '', '2', '', '', '3', '1', '', 'n'], { into: kept });
   assert.match(no.out, /1 path already here differs from what ATLAS ships/);
   assert.equal(read(kept, '.claude/agents/commit.md'), 'my own commit agent\n');
   const rec = JSON.parse(read(kept, '.atlas/installed.json'));
@@ -199,7 +212,7 @@ test('scaffold: asks before replacing a file of the user\'s at a path ATLAS writ
 
   // Yes: replaced and recorded. An existing Playwright CLI config is the user's either way.
   const replaced = repo();
-  scaffold(['3', 'Ada', '', '', '', '3', '', '', '3', '1', 'y', 'n'], { into: replaced });
+  scaffold(['3', 'Ada', '1', '', '', '3', '', '', '3', '1', 'y', 'n'], { into: replaced });
   assert.equal(read(replaced, '.claude/agents/commit.md'), fs.readFileSync(path.join(REPO, '.claude/agents/commit.md'), 'utf-8'));
   assert.ok('.claude/agents/commit.md' in JSON.parse(read(replaced, '.atlas/installed.json')).files);
   assert.equal(read(replaced, '.playwright/cli.config.json'), '{"mine":true}\n');
@@ -207,7 +220,7 @@ test('scaffold: asks before replacing a file of the user\'s at a path ATLAS writ
   // a CLAUDE.md of their own: agreeing to overwrite "ATLAS files" covers that file, not their agent
   const withMap = repo();
   write(withMap, 'CLAUDE.md', '# my app\n');
-  const asked = scaffold(['y', '3', 'Ada', '', '', '', '', '', '3', '1', 'n', 'n'], { into: withMap });
+  const asked = scaffold(['y', '3', 'Ada', '1', '', '', '', '', '3', '1', 'n', 'n'], { into: withMap });
   assert.match(asked.out, /1 path already here differs/);
   assert.equal(read(withMap, '.claude/agents/commit.md'), 'my own commit agent\n');
   assert.match(read(withMap, 'CLAUDE.md'), /ATLAS/);
@@ -259,7 +272,7 @@ test('scaffold: run again on a workspace, keeps its mode, what update --keep too
 });
 
 test('scaffold: refuses before the first write when a path is a symlink or the wrong kind', { skip: process.platform === 'win32' }, () => {
-  const answers = ['3', 'Ada', '', '', '', '2', '', '', '3', '1', 'n'].join('\n') + '\n';
+  const answers = ['3', 'Ada', '1', '', '', '2', '', '', '3', '1', 'n'].join('\n') + '\n';
   const cases = {
     '.atlas': (into, outside) => fs.symlinkSync(outside, path.join(into, '.atlas')),
     '.gitignore': (into, outside) => fs.symlinkSync(write(outside, 'shared-ignore', 'mine\n'), path.join(into, '.gitignore')),
@@ -408,7 +421,7 @@ test('scaffold: a design system of the user\'s is kept, with the placeholder or 
     const into = tempDir();
     write(into, 'package.json', '{}');
     write(into, '.claude/rules/DESIGN.md', content);
-    const { out } = scaffold(['3', 'Ada', '', '', '', '', '', '3', '1', 'n'], { into });
+    const { out } = scaffold(['3', 'Ada', '1', '', '', '', '', '3', '1', 'n'], { into });
     assert.equal(read(into, '.claude/rules/DESIGN.md'), content, what);
     assert.match(out, /kept your \.claude\/rules\/DESIGN\.md/);
   }
@@ -416,13 +429,13 @@ test('scaffold: a design system of the user\'s is kept, with the placeholder or 
   const into = tempDir();
   write(into, 'package.json', '{}');
   write(into, '.claude/rules/DESIGN.md', real.toString('utf-8').replace(/\r?\n/g, '\r\n'));
-  scaffold(['3', 'Ada', '', '', '', '', '', '3', '1', 'n'], { into });
+  scaffold(['3', 'Ada', '1', '', '', '', '', '3', '1', 'n'], { into });
   assert.ok(!exists(into, '.claude/rules/DESIGN.md'));
 });
 
 test('scaffold: a skill folder of the user\'s gets none of the shipped skill\'s files beside theirs', () => {
   // skills answer "*" ticks every skill, deploy among them
-  const run = (into, replace) => scaffold(['3', 'Ada', '', '', '', '', '*', '3', '1', replace, 'n'], { into });
+  const run = (into, replace) => scaffold(['3', 'Ada', '1', '', '', '', '*', '3', '1', replace, 'n'], { into });
   const mine = tempDir();
   write(mine, 'package.json', '{}');
   write(mine, '.claude/skills/deploy/SKILL.md', 'my own deploy skill\n');

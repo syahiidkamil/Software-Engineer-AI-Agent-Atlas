@@ -3,6 +3,7 @@
 Stage: {{STAGE}}
 Kind: {{KIND}}
 One line: {{ONE_LINE}}
+Tests: background
 
 State: @STATUS.md
 
@@ -10,7 +11,9 @@ State: @STATUS.md
      (imports load in full every session). Stage sets rigor: toy = simplest thing that works,
      mvp = sound core and honest shortcuts, mlp = minimum lovable product (not built for scale
      yet, good to use, tests on the critical path only), production = the full engineering bar.
-     Kind says what running, verifying and releasing mean here (.claude/reference/kinds.md). -->
+     Kind says what running, verifying and releasing mean here (.claude/reference/kinds.md).
+     Tests: background = the critical paths, run in the background; a commit, push or deploy
+     does not wait for them. gate = a release waits for a green run. -->
 
 ## Stack and layout
 - {{STACK}}

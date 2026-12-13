@@ -23,7 +23,7 @@ It ships in **three CLAUDE.md flavors**, so you choose how much of the wheel to 
 - **Collaborative** *(default)*: the full senior-engineer identity with a review-and-commit loop; you stay in the driver's seat.
 - **Autonomous**: the approval loop removed and **`free-will`** wired in, the skill that lets ATLAS **decide for itself** on the high-stakes forks: hold real alternatives open, ground each in evidence, refute the winner, then log the call in `docs/decision_logs/`. That's what lets it **one-shot an app** and run unattended without going off the rails.
 
-And it runs in **three workspace modes**: inside one repo, around one project with several repos, or as one workspace holding **many projects**. You can switch later with `/atlas:mode`.
+And it runs in **three workspace modes**: one workspace holding **many projects** (the default), around one project with several repos, or inside one repo. You can switch later with `/atlas:mode`.
 
 It is not tied to a stack. Each project's map says what **kind** of software it is (web app, backend service, mobile app, desktop app, CLI, library, game, data or ML pipeline, infrastructure), and what "run it", "see it working", "test it by hand" and "release it" mean follows from that line.
 
@@ -99,7 +99,7 @@ What `mlp` means when ATLAS builds:
 - **The experience is finished where it exists.** Empty, loading and error states, clear copy, a layout that works on a phone. Few features, each one done.
 - **The core is sound.** The data model, auth and anything hard to undo are done properly, as in an mvp.
 - **Scale waits, in writing.** Caching, queues, load work and heavy observability are not built yet. They are listed as known gaps, so "not yet" is never mistaken for "forgot".
-- **Tests on the critical path only.** The flows a user came for, and anything that can lose their data, are run against the real app. No suite is grown for coverage.
+- **Tests on the critical path only, and never in the way.** Unit and end-to-end tests cover the flows a user came for and anything that can lose their data. They run in the background: a commit, a push or a deploy does not wait for them ([the loop](#6-test-what-can-fail)). No suite is grown for coverage.
 - **No bureaucracy.** One review round, no document written for its own sake, no approval pipeline between an idea and a working screen.
 
 The stage is one line in the project's map. Change it to `production` when the product has earned its users, and the bar rises with it.
@@ -132,13 +132,21 @@ ATLAS counts a test by one thing: it fails when the behaviour it guards breaks.
 - **From the acceptance checks, not from the code.** The checks agreed in the phase doc before coding become the test cases (**`/qa:create-test-cases`**), critical path first. Getters, framework behaviour and mocks of mocks get none.
 - **Seen red.** For a fix or a rule that matters, ATLAS breaks it on purpose and confirms a test fails. A test that cannot fail is deleted, not kept for the count.
 - **Through the real thing.** **`/qa:manual-test-run`** hands the written cases to a Haiku runner that executes them against the running app (a real browser for a web UI, HTTP calls or the shell otherwise) and reports PASS, FAIL or UNSURE with evidence per step. The cases are plain steps with an expected result each, kept in `docs/living-test-cases/`, so there is no selector script to maintain and the model doing the clicking is the cheapest one.
-- **The stage sets how many.** A toy gets the one path that must work. An mvp gets the critical paths and whatever is hard to undo. An mlp, the default, gets the critical paths only: the flows a user came for, and anything that can lose their data. Production adds failure modes and a regression test for each bug fixed.
+- **The stage sets how many.** A toy gets the one path that must work. An mvp gets the critical paths and whatever is hard to undo. An mlp, the default, gets the critical and very important paths only: the flows a user came for, and anything that can lose their data. Production adds failure modes and a regression test for each bug fixed.
+
+**Tests inform a release; by default they do not hold it.** The loop ATLAS follows:
+
+```
+develop → tests start in the background → commit (push, deploy) → test report → fix → commit, push
+```
+
+The deployment can be reviewed while the tests are still running, and a failure is fixed in a follow-up commit. This is one line in the project's map: `Tests: background` is the default, and `Tests: gate` makes a release wait for a green run. One exception holds either way: a release that cannot be taken back (a version published to a registry, a store build, a destructive migration) waits for the run.
 
 This is not a rule against automated tests: logic with real branches gets one, and so does a bug that must not come back. Coverage is not the target, and a suite is not grown for its count.
 
 ### 7. Carry it to production
 
-`/deploy:plan` writes the project's `DEPLOY.md` runbook, `/deploy:check` gates the release (tests, missing secrets, migration safety, build), and `/deploy:run` ships it: through your **existing CI/CD pipeline** (PR, green checks, merge with your yes), through the provider's CLI, or as exact steps you run. Then it health-checks, smoke-tests the live URL, and logs the deploy. Provider notes ship for Coolify, Vercel, Netlify, Fly.io, Railway, and Docker Compose over SSH. Production always asks first.
+`/deploy:plan` writes the project's `DEPLOY.md` runbook, `/deploy:check` gates the release (missing secrets, migration safety, build, and tests when the map says `Tests: gate`), and `/deploy:run` ships it: through your **existing CI/CD pipeline** (PR, green checks, merge with your yes), through the provider's CLI, or as exact steps you run. Then it health-checks, smoke-tests the live URL, and logs the deploy. Provider notes ship for Coolify, Vercel, Netlify, Fly.io, Railway, and Docker Compose over SSH. Production always asks first.
 
 Not everything is a hosted deploy. For a package published to a registry, a store submission, signed binaries, or an infrastructure apply, the same runbook, gate, and check apply with different meanings: the health check becomes "install the published version and run it", and the rollback line says what recovery really is, because a published version number or an approved store build cannot be taken back. Those always ask first, in every mode.
 
@@ -161,7 +169,7 @@ Tokens, time and context are a budget, and ATLAS treats spending them as an engi
 |---|---|---|
 | `repo` | ATLAS files inside one code repo, at its root | one app, one repo |
 | `project` | ATLAS root wraps one project; code repos live in `repos/<name>/`, each its own git | one product with several services |
-| `multi` | many projects in `projects/<name>/`, plus `index.md` (the registry, always loaded) and `general/` for work that belongs to no project | one person or team running many apps from one place |
+| `multi` *(default)* | many projects in `projects/<name>/`, plus `index.md` (the registry, always loaded) and `general/` for work that belongs to no project | one person or team running many apps from one place |
 
 ```
 my-workspace/                 (multi mode)
@@ -225,12 +233,12 @@ What it refuses outright: a folder that is not an ATLAS workspace (a `CLAUDE.md`
 ### Quick start
 
 ```bash
-# Inside an existing repo: repo mode is detected
+# A workspace for many projects: multi mode is the default
+npx swe-atlas@latest new-project my-workspace
+
+# Inside one code repo: choose Repo at the mode question
 cd your-project
 npx swe-atlas@latest new-project
-
-# A new workspace for many projects: multi mode is the default
-npx swe-atlas@latest new-project my-workspace
 ```
 
 The CLI asks for the **CLAUDE.md flavor**, your name, the **workspace mode** (and the project's name and stage), **browser automation** (Playwright MCP or Playwright CLI), **which skills to install** (an interactive checkbox: ↑/↓ move, space toggles, `a` selects all), when to **auto-compact**, and an optional **advisor model**. Then it copies everything from this repo as the single source of truth. Piped input works too: the skills picker falls back to comma-separated numbers (`*` = all) when stdin isn't a terminal.

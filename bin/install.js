@@ -673,11 +673,20 @@ function gitattributesLines(existing) {
   return GITATTRIBUTES_LINES.filter((l) => l.startsWith('#') || !decided.has(l.split(/\s+/)[0]));
 }
 
-/** The mode an ATLAS workspace already has; otherwise a guess: a code repo means repo mode, a fresh folder multi. */
+/**
+ * The mode offered as the default: the one an ATLAS workspace already has, otherwise multi.
+ * Multi is the default even inside a code repo (the mode question then says repo mode exists for
+ * that case): most people end up running more than one project from one place.
+ */
 function detectMode(dir) {
   if (!fs.existsSync(dir)) return 'multi';
   const { mode } = readConfig(dir);
-  if (MODE_OPTIONS.some((o) => o.value === mode)) return mode;
+  return MODE_OPTIONS.some((o) => o.value === mode) ? mode : 'multi';
+}
+
+/** True when the folder is itself a code repo: it has a build file, a source folder or a .git of its own. */
+function looksLikeCodeRepo(dir) {
+  if (!fs.existsSync(dir)) return false;
   const markers = [
     '.git', 'src', 'Makefile', 'CMakeLists.txt',
     'package.json', 'go.mod', 'pyproject.toml', 'requirements.txt', 'Cargo.toml', 'pom.xml', 'Gemfile', 'composer.json',
@@ -685,9 +694,9 @@ function detectMode(dir) {
     'project.godot', 'ProjectSettings', // games (Godot, Unity)
     'main.tf', 'Pulumi.yaml', 'Chart.yaml', 'dbt_project.yml', 'mix.exs', 'deno.json', // infrastructure, data, others
   ];
-  if (markers.some((m) => fs.existsSync(path.join(dir, m)))) return 'repo';
+  if (markers.some((m) => fs.existsSync(path.join(dir, m)))) return true;
   // project files named after the project: .NET solutions and Xcode projects
-  return fs.readdirSync(dir).some((n) => /\.(sln|csproj|xcodeproj|xcworkspace)$/.test(n)) ? 'repo' : 'multi';
+  return fs.readdirSync(dir).some((n) => /\.(sln|csproj|xcodeproj|xcworkspace)$/.test(n));
 }
 
 /** .atlas/config.json as an object; {} when it is missing or cannot be read. */
@@ -864,8 +873,11 @@ async function scaffold(targetDir) {
       }
     }
 
-    // 3. Workspace mode, defaulting from what the folder already holds
+    // 3. Workspace mode: the one the workspace already has, otherwise multi
     const guessed = detectMode(resolvedDir);
+    if (guessed === 'multi' && looksLikeCodeRepo(resolvedDir)) {
+      print(`${DIM}    This folder looks like a code repo. Choose 1 (Repo) to keep ATLAS inside it; the default, Multi, makes it a workspace for many projects.${RESET}`);
+    }
     const mode = await askChoice(prompter, 'Workspace mode?', MODE_OPTIONS, MODE_OPTIONS.findIndex((o) => o.value === guessed));
 
     // 4. The project (repo/project mode: the one project; multi: an optional first one)
@@ -1378,5 +1390,5 @@ if (require.main === module) main();
 
 module.exports = {
   dropLegacyHooks, hookCommandPattern, legacyScriptsGone, mergeSettings, mergeMcpJson, sharedSettings, personalSettings, contextSettings,
-  mergeLines, gitattributesLines, detectMode, additiveMergers, parseUpdateArgs, isOlder,
+  mergeLines, gitattributesLines, detectMode, looksLikeCodeRepo, additiveMergers, parseUpdateArgs, isOlder,
 };

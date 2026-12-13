@@ -155,6 +155,7 @@ test('project files: multi map is CLAUDE.md, other modes PROJECT.md; stage valid
   for (const stage of ws.STAGES) assert.match(ws.projectFiles('repo', { name: 'x', stage })['PROJECT.md'], new RegExp(`^Stage: ${stage}$`, 'm'));
   assert.deepEqual(ws.STAGES, ['toy', 'mvp', 'mlp', 'production'], 'mvp stays valid: existing project maps keep their stage');
   assert.match(cli, /^- verify: /m, 'the map says how a change is seen working, whatever the kind');
+  assert.match(cli, /^One line: a tool\nTests: background$/m, 'a new project does not hold a release for its tests unless its map says gate');
   assert.doesNotMatch(cli, /\{\{[A-Z_]+\}\}/, 'no placeholder left unrendered');
   assert.match(cli, /`node \.claude\/scripts\/knowledge\.cjs list`/, 'one project: the notes command needs no name');
   const multiMap = ws.projectFiles('multi', { name: 'shop' })['CLAUDE.md'];

@@ -38,7 +38,11 @@ In `ci` mode the pipeline runs its own checks; the gate still runs locally first
 is a surprise, not a routine, and it adds what CI usually doesn't check (secrets for the target
 env, migration safety, the runbook).
 
-1. Tests pass (the project's test command from its map).
+1. Tests, by the map's `Tests:` line. `background` (the default, also with no line): the test
+   command runs in the background and its result is reported when it lands; the deploy does not
+   wait for it, and a failure is fixed in a follow-up commit. `gate`: tests pass first. A release
+   that cannot be taken back (a published version, a store build, a destructive migration) waits
+   for a green run under either value.
 2. `node .claude/scripts/secrets.cjs check <project> --env <env>` reports nothing missing.
 3. Migrations reviewed: they run **before** the new release goes live and are backward compatible
    with the release still running (add columns before using them; drop only after nothing reads
@@ -47,7 +51,9 @@ env, migration safety, the runbook).
 4. The build succeeds locally (`Build:` command).
 5. `DEPLOY.md` has a health check, a rollback, and how to read logs.
 
-A failed item stops the deploy. Say which and why.
+A failed item stops the deploy (tests only where they gate, as in item 1). Say which and why.
+ATLAS adds no test gate of its own in `background`; a pipeline's required checks are the repo's
+rule and still apply.
 
 ## The action
 

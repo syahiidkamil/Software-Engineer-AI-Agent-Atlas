@@ -81,7 +81,8 @@ Do not use `misc/archive/` — it holds retired material kept for reference only
 Write the map (`PROJECT.md`, or `projects/<name>/CLAUDE.md` in multi mode) from
 `.claude/templates/project/CLAUDE.md`, 60 to 100 lines:
 
-- `Stage:`, `Kind:` and `One line:` at the top. The stage line sets how much rigor applies; the
+- `Stage:`, `Kind:`, `One line:` and `Tests:` at the top (`Tests: background` unless the user
+  wants releases to wait for tests: `gate`). The stage line sets how much rigor applies; the
   kind line says what running, verifying and releasing mean for this project
   (`.claude/reference/kinds.md` has the list and what each implies)
 - **Stack and layout** — languages and frameworks, data stores, where it runs; where things live
